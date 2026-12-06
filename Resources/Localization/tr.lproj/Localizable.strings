@@ -118,7 +118,7 @@
 "Keep Mine" = "Benimkini Tut";
 "Reload from Disk" = "Diskten Yeniden Yükle";
 "Allow remote images in export and print" = "Dışa aktarma ve yazdırmada uzak görsellere izin ver";
-"Lets HTML, PDF export and Print load https images. Off by default so notes can’t track you." = "HTML, PDF dışa aktarma ve Yazdır’ın https görselleri yüklemesine izin verir. Notların sizi izleyememesi için varsayılan olarak kapalıdır.";
+"Lets HTML, PDF export and Print load https images. Off by default so notes can’t track you." = "HTML ve PDF dışa aktarma ile yazdırma sırasında https görsellerinin yüklenmesine izin verir. Notların sizi izleyememesi için varsayılan olarak kapalıdır.";
 "Couldn’t export PDF" = "PDF dışa aktarılamadı";
 "Couldn’t print" = "Yazdırılamadı";
 "The page took too long to prepare." = "Sayfanın hazırlanması çok uzun sürdü.";

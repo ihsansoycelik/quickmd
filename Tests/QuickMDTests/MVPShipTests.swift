@@ -15,19 +15,17 @@ struct MVPShipTests {
         if let rich {
             let ns = rich.string as NSString
             let boldRange = ns.range(of: "bold")
-            #expect(boldRange.location != NSNotFound)
-            if boldRange.location != NSNotFound {
-                let font = rich.attribute(.font, at: boldRange.location, effectiveRange: nil) as? NSFont
-                #expect(font?.fontDescriptor.symbolicTraits.contains(.bold) == true)
-            }
             let helloRange = ns.range(of: "Hello")
-            if helloRange.location != NSNotFound {
-                let font = rich.attribute(.font, at: helloRange.location, effectiveRange: nil) as? NSFont
-                // Heading should be larger than body text.
-                let body = rich.attribute(.font, at: boldRange.location, effectiveRange: nil) as? NSFont
-                if let font, let body {
-                    #expect(font.pointSize >= body.pointSize)
-                }
+            #expect(boldRange.location != NSNotFound)
+            #expect(helloRange.location != NSNotFound)
+            guard boldRange.location != NSNotFound, helloRange.location != NSNotFound else { return }
+            let boldFont = rich.attribute(.font, at: boldRange.location, effectiveRange: nil) as? NSFont
+            let headingFont = rich.attribute(.font, at: helloRange.location, effectiveRange: nil) as? NSFont
+            #expect(boldFont?.fontDescriptor.symbolicTraits.contains(.bold) == true)
+            #expect(headingFont != nil)
+            #expect(boldFont != nil)
+            if let headingFont, let boldFont {
+                #expect(headingFont.pointSize >= boldFont.pointSize)
             }
         }
     }

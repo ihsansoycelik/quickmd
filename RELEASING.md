@@ -32,8 +32,8 @@ By default downloads are ad-hoc signed, not notarized, and the release notes say
 ```sh
 xcrun notarytool store-credentials quickmd-notary \
   --apple-id YOUR_APPLE_ID \
-  --team-id YOUR_TEAM_ID \
-  --password YOUR_APP_SPECIFIC_PASSWORD
+  --team-id YOUR_TEAM_ID
+# notarytool prompts for the app-specific password (omit --password so it stays out of history)
 
 export DEVELOPER_ID_APPLICATION="Developer ID Application: Your Name (TEAMID)"
 export NOTARYTOOL_PROFILE="quickmd-notary"
