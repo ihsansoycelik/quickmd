@@ -21,6 +21,7 @@ Notable changes to QuickMD. The format follows [Keep a Changelog](https://keepac
 - View › Style Large File and a plain-text subtitle for notes past the styling limit.
 - Optional Developer ID notarization in `scripts/release.sh` via env vars.
 - GitHub Actions `swift test` on macOS for `main` and `cursor/**` PRs.
+- Draft Homebrew cask under `Packaging/homebrew/Casks/quickmd.rb` for after the first notarized release.
 
 ### Changed
 
@@ -28,6 +29,8 @@ Notable changes to QuickMD. The format follows [Keep a Changelog](https://keepac
 - Progressive restyle covers the visible range in the first chunk.
 - Print and PDF export show an error when WebKit fails or times out.
 - Support page documents Settings › Files for the default-app control.
+- Default bundle ID is `com.ihsansoycelik.quickmd` (was `com.ursula.quickmd`).
+- Privacy page documents the remote-images export setting.
 
 ### Fixed
 

@@ -37,6 +37,8 @@ export NOTARYTOOL_PROFILE="your-profile-name"
 
 `release.sh` then codesigns with the runtime option, submits the zip, staples the app, and re-zips.
 
+After a notarized release, update `Packaging/homebrew/Casks/quickmd.rb` with the version and SHA-256 from the script output and submit it to Homebrew Cask (`brew bump-cask-pr` or a PR).
+
 ## Mac App Store
 
 The App Store build is separate: `./scripts/build-app.sh --appstore` (see the README). It bumps `BUILD_NUMBER` in `Packaging/version` and commits it, so push after each upload.

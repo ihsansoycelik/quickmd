@@ -4,7 +4,8 @@ What's planned, roughly in order. Each step can ship on its own. Open issues hav
 
 ## Next
 
-- Notarized downloads on GitHub Releases (script hooks ship; needs Developer ID credentials) and a Homebrew cask.
+- Run a notarized GitHub Release with Developer ID credentials (`DEVELOPER_ID_APPLICATION` + `NOTARYTOOL_PROFILE`).
+- Submit the draft Homebrew cask in `Packaging/homebrew/Casks/quickmd.rb` after that release.
 - Draw tables as a grid polish if gaps remain beyond the current layout manager.
 
 ## Later
