@@ -29,8 +29,9 @@ Notable changes to QuickMD. The format follows [Keep a Changelog](https://keepac
 - Progressive restyle covers the visible range in the first chunk.
 - Print and PDF export show an error when WebKit fails or times out.
 - Support page documents Settings › Files for the default-app control.
-- Default bundle ID is `com.ihsansoycelik.quickmd` (was `com.ursula.quickmd`).
+- Default bundle ID is `com.ihsansoycelik.quickmd` (was `com.ursula.quickmd`); settings and folder bookmarks migrate once on upgrade.
 - Privacy page documents the remote-images export setting.
+- Edit › Copy as Rich Text uses ⌘⌥R (avoids clashing with Format › Code Block).
 
 ### Fixed
 

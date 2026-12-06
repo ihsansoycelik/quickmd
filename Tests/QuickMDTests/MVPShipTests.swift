@@ -94,4 +94,25 @@ struct MVPShipTests {
         Settings.allowRemoteImages = false
         #expect(Settings.allowRemoteImages == false)
     }
+
+    @Test func legacyDefaultsMigratesMissingKeysOnce() {
+        let into = UserDefaults(suiteName: "quickmd.test.legacy.into.\(UUID().uuidString)")!
+        let previous = UserDefaults(suiteName: "quickmd.test.legacy.prev.\(UUID().uuidString)")!
+        defer {
+            into.removePersistentDomain(forName: into.suiteName!)
+            previous.removePersistentDomain(forName: previous.suiteName!)
+        }
+        previous.set(18.0, forKey: "TextSize")
+        previous.set(true, forKey: "FocusMode")
+        previous.set(["bookmark"], forKey: "FolderBookmarks")
+        into.set(22.0, forKey: "TextSize")  // already present: keep
+        LegacyDefaults.migrateIfNeeded(into: into, previous: previous)
+        #expect(into.double(forKey: "TextSize") == 22.0)
+        #expect(into.bool(forKey: "FocusMode") == true)
+        #expect((into.array(forKey: "FolderBookmarks") as? [String]) == ["bookmark"])
+        #expect(into.bool(forKey: LegacyDefaults.migratedFlag) == true)
+        previous.set(false, forKey: "FocusMode")
+        LegacyDefaults.migrateIfNeeded(into: into, previous: previous)
+        #expect(into.bool(forKey: "FocusMode") == true)  // second run is a no-op
+    }
 }

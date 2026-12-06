@@ -7,6 +7,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     private var settingsObserver: Any?
 
     func applicationWillFinishLaunching(_ notification: Notification) {
+        // Bundle ID change: bring settings/bookmarks from the old domain first.
+        LegacyDefaults.migrateIfNeeded()
         // The shared controller must exist before any file is opened.
         _ = QuickMDDocumentController()
         FolderAccess.restore()

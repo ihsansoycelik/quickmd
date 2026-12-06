@@ -101,7 +101,7 @@ enum MainMenu {
         menu.addItem(item("Cut", #selector(NSText.cut(_:)), "x"))
         menu.addItem(item("Copy", #selector(NSText.copy(_:)), "c"))
         menu.addItem(item("Copy as HTML", #selector(DocumentWindowController.copyAsHTML(_:)), "c", [.command, .option]))
-        menu.addItem(item("Copy as Rich Text", #selector(DocumentWindowController.copyAsRichText(_:)), "c", [.command, .option, .shift]))
+        menu.addItem(item("Copy as Rich Text", #selector(DocumentWindowController.copyAsRichText(_:)), "r", [.command, .option]))
         menu.addItem(item("Paste", #selector(NSText.paste(_:)), "v"))
         menu.addItem(item("Paste and Match Style", #selector(NSTextView.pasteAsPlainText(_:)), "v", [.command, .option, .shift]))
         menu.addItem(item("Delete", #selector(NSText.delete(_:))))

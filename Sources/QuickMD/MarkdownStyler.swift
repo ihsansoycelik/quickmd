@@ -30,7 +30,7 @@ extension NSAttributedString.Key {
 /// the whole document is restyled instead.
 @MainActor
 enum MarkdownStyler {
-    private static let signposter = OSSignposter(subsystem: "com.ursula.quickmd", category: "styling")
+    private static let signposter = OSSignposter(subsystem: "com.ihsansoycelik.quickmd", category: "styling")
 
     /// The last Style built. Building one means resolving fonts (CoreText
     /// lookups) and paragraph styles, which every restyle would otherwise

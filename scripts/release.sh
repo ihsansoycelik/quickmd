@@ -51,10 +51,14 @@ APP="build/QuickMD.app"
 ZIP="build/QuickMD-$VERSION.zip"
 NOTARIZED=0
 
-# Optional Developer ID + notarization (issue #5). Set:
+# Optional Developer ID + notarization (issue #5). Set both, or neither:
 #   DEVELOPER_ID_APPLICATION="Developer ID Application: Name (TEAMID)"
 #   NOTARYTOOL_PROFILE="notarytool-profile-name"   # from `xcrun notarytool store-credentials`
-if [[ -n "${DEVELOPER_ID_APPLICATION:-}" && -n "${NOTARYTOOL_PROFILE:-}" ]]; then
+if [[ -n "${DEVELOPER_ID_APPLICATION:-}" || -n "${NOTARYTOOL_PROFILE:-}" ]]; then
+  [[ -n "${DEVELOPER_ID_APPLICATION:-}" && -n "${NOTARYTOOL_PROFILE:-}" ]] || {
+    echo "error: set both DEVELOPER_ID_APPLICATION and NOTARYTOOL_PROFILE (or neither)" >&2
+    exit 1
+  }
   echo "Signing with $DEVELOPER_ID_APPLICATION…"
   codesign --force --deep --options runtime --timestamp \
     --sign "$DEVELOPER_ID_APPLICATION" "$APP"

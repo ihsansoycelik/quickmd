@@ -85,8 +85,8 @@ enum Settings {
         set { defaults.set(newValue, forKey: "HasCompletedWelcome") }
     }
 
-    /// Export and print may load `https:` images and media. Off by default
-    /// so a note can't act as a tracking pixel when shared (issue #4).
+    /// Export and print may load `https:` images. Off by default so a
+    /// note can't act as a tracking pixel when shared (issue #4).
     static var allowRemoteImages: Bool {
         get { defaults.bool(forKey: "AllowRemoteImages") }
         set { defaults.set(newValue, forKey: "AllowRemoteImages"); changed() }
