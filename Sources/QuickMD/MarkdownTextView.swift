@@ -143,9 +143,10 @@ final class MarkdownTextView: NSTextView {
         if string as? String == "/" { openSlashMenuIfAtWordStart() }
     }
 
-    // MARK: Slash menu
+    // MARK: Slash menu and outline
 
     private lazy var slashMenu = SlashMenu(textView: self)
+    private lazy var outlinePanel = OutlinePanel(textView: self)
 
     /// A `/` at the start of a line or after a space, outside code.
     private func openSlashMenuIfAtWordStart() {
@@ -157,7 +158,13 @@ final class MarkdownTextView: NSTextView {
         slashMenu.open(at: slash)
     }
 
+    func toggleOutline() {
+        slashMenu.close()
+        outlinePanel.toggle()
+    }
+
     override func doCommand(by selector: Selector) {
+        if outlinePanel.handle(selector) { return }
         if slashMenu.handle(selector) { return }
         super.doCommand(by: selector)
     }
@@ -165,6 +172,7 @@ final class MarkdownTextView: NSTextView {
     override func didChangeText() {
         super.didChangeText()
         slashMenu.update()
+        if outlinePanel.isOpen { outlinePanel.close() }
     }
 
     override func setSelectedRanges(_ ranges: [NSValue], affinity: NSSelectionAffinity, stillSelecting: Bool) {
@@ -174,6 +182,7 @@ final class MarkdownTextView: NSTextView {
 
     override func resignFirstResponder() -> Bool {
         slashMenu.close()
+        outlinePanel.close()
         return super.resignFirstResponder()
     }
 

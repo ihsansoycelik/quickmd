@@ -203,6 +203,10 @@ enum MainMenu {
         }
         menu.addItem(submenu(themes))
         menu.addItem(.separator())
+        menu.addItem(item("Typewriter Scrolling", #selector(DocumentWindowController.toggleTypewriterScrolling(_:)), "d", [.command, .shift]))
+        menu.addItem(item("Focus Mode", #selector(DocumentWindowController.toggleFocusMode(_:)), "f", [.command, .shift]))
+        menu.addItem(item("Go to Heading…", #selector(DocumentWindowController.showOutline(_:)), "o", [.command, .shift]))
+        menu.addItem(.separator())
         menu.addItem(item("Word Count", #selector(DocumentWindowController.showWordCount(_:)), "i", [.command, .option]))
         menu.addItem(.separator())
         menu.addItem(item("Show Tab Bar", #selector(NSWindow.toggleTabBar(_:))))

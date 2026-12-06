@@ -58,6 +58,33 @@ enum Settings {
         set { defaults.set(newValue.rawValue, forKey: "NewDocumentStarter") }
     }
 
+    /// Keep the caret near the middle of the window while typing, as in
+    /// MarkEdit, MarkText and iA Writer. Off by default so short notes
+    /// don't jump around.
+    static var typewriterScrolling: Bool {
+        get { defaults.bool(forKey: "TypewriterScrolling") }
+        set { defaults.set(newValue, forKey: "TypewriterScrolling"); changed() }
+    }
+
+    /// Soften paragraphs away from the caret so the line being written
+    /// stands out. Same idea as MarkText's focus mode.
+    static var focusMode: Bool {
+        get { defaults.bool(forKey: "FocusMode") }
+        set { defaults.set(newValue, forKey: "FocusMode"); changed() }
+    }
+
+    /// Show a live word count under the window title while writing.
+    static var showWordCountInTitle: Bool {
+        get { defaults.object(forKey: "ShowWordCountInTitle") as? Bool ?? true }
+        set { defaults.set(newValue, forKey: "ShowWordCountInTitle"); changed() }
+    }
+
+    /// Set once the first-launch tips have been offered.
+    static var hasCompletedWelcome: Bool {
+        get { defaults.bool(forKey: "HasCompletedWelcome") }
+        set { defaults.set(newValue, forKey: "HasCompletedWelcome") }
+    }
+
     private static func changed() {
         NotificationCenter.default.post(name: .editorSettingsChanged, object: nil)
     }

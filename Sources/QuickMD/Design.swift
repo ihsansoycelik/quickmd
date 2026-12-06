@@ -21,21 +21,27 @@ enum AppResources {
 }
 
 /// The one look of the app, after iA Writer: a single monospaced face,
-/// a ~64 character column centred in the window, generous leading,
+/// a ~66 character column centred in the window, generous leading,
 /// a blue caret, markdown's marks in quiet grey. No themes to pick
 /// beyond light and dark, no fonts to choose, nothing in the margins.
 enum Design {
     static let defaultSize: CGFloat = 16
     /// Characters per line before extra width becomes margin.
-    static let measure: CGFloat = 64
+    static let measure: CGFloat = 66
     /// Line height as a multiple of the font size.
-    static let leading: CGFloat = 1.6
+    static let leading: CGFloat = 1.65
     /// Code blocks and tables sit a touch smaller than prose.
     static let codeScale: CGFloat = 0.92
     /// Heading sizes relative to body, H1…H3; H4+ are body size.
-    static let headingScale: [CGFloat] = [1.5, 1.25, 1.08]
+    static let headingScale: [CGFloat] = [1.55, 1.28, 1.1]
     /// Air above a heading, in body sizes, H1…H3 (H4+ use the last).
-    static let headingSpaceAbove: [CGFloat] = [1.4, 1.1, 0.75]
+    static let headingSpaceAbove: [CGFloat] = [1.55, 1.2, 0.85]
+    /// Top and bottom padding inside the text container at rest.
+    static let verticalInset: CGFloat = 48
+    /// How far down the viewport the caret sits in typewriter mode (0…1).
+    static let typewriterAnchor: CGFloat = 0.42
+    /// Focus mode fades other paragraphs to this fraction of their alpha.
+    static let focusDim: CGFloat = 0.36
 
     static func font(size: CGFloat, weight: NSFont.Weight = .regular) -> NSFont {
         .monospacedSystemFont(ofSize: size, weight: weight)
@@ -86,16 +92,18 @@ struct Palette {
         let blue = srgb(0x1AA9FF)
         switch theme {
         case .light:
+            // Warm paper, ink a step cooler than pure black — quieter than
+            // stark white, clearer than the older grey wash.
             return Palette(
-                background: srgb(0xF8F7F4), text: srgb(0x2A2926), strong: srgb(0x12110F),
-                syntax: srgb(0xA9A7A1), divider: srgb(0xDEDCD6), codeBackground: srgb(0x3A3426, 0.055),
+                background: srgb(0xF6F5F1), text: srgb(0x2C2B28), strong: srgb(0x11100E),
+                syntax: srgb(0xA4A29B), divider: srgb(0xE0DED7), codeBackground: srgb(0x2F2A22, 0.05),
                 link: srgb(0x0A6FC2), cursor: blue, selection: srgb(0xB3DDFB),
-                highlight: srgb(0xFFF1A8), findHighlight: srgb(0xFFD22E, 0.55)
+                highlight: srgb(0xFFF0A3), findHighlight: srgb(0xFFD22E, 0.55)
             )
         case .dark:
             return Palette(
-                background: srgb(0x1A1918), text: srgb(0xD3D0CA), strong: srgb(0xF4F2EE),
-                syntax: srgb(0x65625D), divider: srgb(0x36342F), codeBackground: srgb(0xFFF6E6, 0.06),
+                background: srgb(0x161514), text: srgb(0xD6D3CD), strong: srgb(0xF6F4F0),
+                syntax: srgb(0x6A6761), divider: srgb(0x32302B), codeBackground: srgb(0xFFF6E6, 0.055),
                 link: srgb(0x5CB8F5), cursor: blue, selection: srgb(0x1F4A6B),
                 highlight: srgb(0x5A4B12), findHighlight: srgb(0xFAC747, 0.42)
             )

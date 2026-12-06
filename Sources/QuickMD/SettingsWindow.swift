@@ -1,9 +1,9 @@
 import AppKit
 
 /// QuickMD › Settings… (⌘,): one short pane. The look is fixed, so
-/// there is little to set: text size, light or dark, and how files open.
-/// Every control writes straight to `Settings`; the pane follows changes
-/// made from the menus too.
+/// there is little to set: text size, light or dark, writing aids, and
+/// how files open. Every control writes straight to `Settings`; the
+/// pane follows changes made from the menus too.
 @MainActor
 final class SettingsWindowController: NSWindowController {
     static let shared = SettingsWindowController()
@@ -31,7 +31,7 @@ final class SettingsWindowController: NSWindowController {
 @MainActor
 private final class SettingsViewController: NSViewController {
     private var observer: Any?
-    private let grid = NSGridView()
+    private let stack = NSStackView()
 
     private lazy var size = NSStepper()
     private let sizeLabel = NSTextField(labelWithString: "")
@@ -41,23 +41,27 @@ private final class SettingsViewController: NSViewController {
     )
     private lazy var tabs = NSButton(checkboxWithTitle: L("Open documents in tabs"), target: self, action: #selector(toggleTabs(_:)))
     private lazy var live = NSButton(checkboxWithTitle: L("Watch agents write live"), target: self, action: #selector(toggleLive(_:)))
+    private lazy var typewriter = NSButton(checkboxWithTitle: L("Typewriter scrolling"), target: self, action: #selector(toggleTypewriter(_:)))
+    private lazy var focus = NSButton(checkboxWithTitle: L("Focus mode"), target: self, action: #selector(toggleFocus(_:)))
+    private lazy var wordCount = NSButton(checkboxWithTitle: L("Show word count in title"), target: self, action: #selector(toggleWordCount(_:)))
     private lazy var starter = NSPopUpButton(frame: .zero, pullsDown: false)
     private lazy var defaultApp = NSButton(
         title: L("Make Default for .md"), target: NSApp.delegate, action: #selector(AppDelegate.makeDefault(_:))
     )
 
     override func loadView() {
-        grid.rowSpacing = 14
-        grid.columnSpacing = 12
-        grid.translatesAutoresizingMaskIntoConstraints = false
+        stack.orientation = .vertical
+        stack.alignment = .leading
+        stack.spacing = 18
+        stack.translatesAutoresizingMaskIntoConstraints = false
         let root = NSView()
-        root.addSubview(grid)
+        root.addSubview(stack)
         NSLayoutConstraint.activate([
-            grid.topAnchor.constraint(equalTo: root.topAnchor, constant: 24),
-            grid.bottomAnchor.constraint(equalTo: root.bottomAnchor, constant: -24),
-            grid.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: 32),
-            grid.trailingAnchor.constraint(equalTo: root.trailingAnchor, constant: -32),
-            root.widthAnchor.constraint(equalToConstant: 460),
+            stack.topAnchor.constraint(equalTo: root.topAnchor, constant: 24),
+            stack.bottomAnchor.constraint(equalTo: root.bottomAnchor, constant: -24),
+            stack.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: 28),
+            stack.trailingAnchor.constraint(equalTo: root.trailingAnchor, constant: -28),
+            root.widthAnchor.constraint(equalToConstant: 440),
         ])
         view = root
 
@@ -79,13 +83,21 @@ private final class SettingsViewController: NSViewController {
         starter.action = #selector(chooseStarter(_:))
         starter.setAccessibilityLabel(L("New document"))
 
-        row("Text size", sizeRow)
-        row("Appearance", theme)
-        row("Windows", tabs)
-        row("New document", starter)
-        row("Agents", live)
-        row("Default app", defaultApp)
-        grid.column(at: 0).xPlacement = .trailing
+        section(L("Look"), [
+            labeled(L("Text size"), sizeRow),
+            labeled(L("Appearance"), theme),
+        ])
+        section(L("Writing"), [
+            toggle(typewriter, L("Keeps the line you’re on near the middle of the window.")),
+            toggle(focus, L("Dims everything except the paragraph under the caret.")),
+            toggle(wordCount, L("Shows words and reading time under the window title.")),
+            labeled(L("New document"), starter),
+        ])
+        section(L("Files"), [
+            toggle(tabs, L("Opening another note adds a tab instead of a new window.")),
+            toggle(live, L("When an agent writes an open note, the change types itself in.")),
+            labeled(L("Default app"), defaultApp),
+        ])
 
         refresh()
         observer = NotificationCenter.default.addObserver(
@@ -97,9 +109,44 @@ private final class SettingsViewController: NSViewController {
         if let observer { NotificationCenter.default.removeObserver(observer) }
     }
 
-    private func row(_ title: String, _ content: NSView) {
+    private func section(_ title: String, _ rows: [NSView]) {
+        let header = NSTextField(labelWithString: title)
+        header.font = .systemFont(ofSize: NSFont.smallSystemFontSize, weight: .semibold)
+        header.textColor = .secondaryLabelColor
+        let group = NSStackView(views: [header] + rows)
+        group.orientation = .vertical
+        group.alignment = .leading
+        group.spacing = 10
+        group.translatesAutoresizingMaskIntoConstraints = false
+        group.widthAnchor.constraint(equalToConstant: 384).isActive = true
+        stack.addArrangedSubview(group)
+    }
+
+    private func labeled(_ title: String, _ content: NSView) -> NSView {
         let label = NSTextField(labelWithString: L(title) + ":")
-        grid.addRow(with: [label, content]).yPlacement = .center
+        label.alignment = .right
+        label.setContentHuggingPriority(.required, for: .horizontal)
+        let row = NSStackView(views: [label, content])
+        row.orientation = .horizontal
+        row.alignment = .centerY
+        row.spacing = 12
+        // Grow for longer locales (e.g. Turkish "Varsayılan uygulama") instead
+        // of clipping at a fixed column width.
+        label.widthAnchor.constraint(greaterThanOrEqualToConstant: 110).isActive = true
+        return row
+    }
+
+    private func toggle(_ button: NSButton, _ help: String) -> NSView {
+        let caption = NSTextField(wrappingLabelWithString: L(help))
+        caption.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+        caption.textColor = .secondaryLabelColor
+        caption.maximumNumberOfLines = 3
+        let column = NSStackView(views: [button, caption])
+        column.orientation = .vertical
+        column.alignment = .leading
+        column.spacing = 2
+        caption.leadingAnchor.constraint(equalTo: column.leadingAnchor, constant: 22).isActive = true
+        return column
     }
 
     private func refresh() {
@@ -108,6 +155,9 @@ private final class SettingsViewController: NSViewController {
         theme.selectedSegment = ThemePreference.allCases.firstIndex(of: Settings.themePreference) ?? 0
         tabs.state = Settings.opensInTabs ? .on : .off
         live.state = Settings.liveWriting ? .on : .off
+        typewriter.state = Settings.typewriterScrolling ? .on : .off
+        focus.state = Settings.focusMode ? .on : .off
+        wordCount.state = Settings.showWordCountInTitle ? .on : .off
         if let item = starter.itemArray.first(where: { $0.representedObject as? String == Settings.newDocumentStarter.rawValue }) {
             starter.select(item)
         }
@@ -123,6 +173,9 @@ private final class SettingsViewController: NSViewController {
     }
     @objc private func toggleTabs(_ sender: NSButton) { Settings.opensInTabs = sender.state == .on }
     @objc private func toggleLive(_ sender: NSButton) { Settings.liveWriting = sender.state == .on }
+    @objc private func toggleTypewriter(_ sender: NSButton) { Settings.typewriterScrolling = sender.state == .on }
+    @objc private func toggleFocus(_ sender: NSButton) { Settings.focusMode = sender.state == .on }
+    @objc private func toggleWordCount(_ sender: NSButton) { Settings.showWordCountInTitle = sender.state == .on }
     @objc private func chooseStarter(_ sender: NSPopUpButton) {
         if let s = Starter(rawValue: sender.selectedItem?.representedObject as? String ?? "") { Settings.newDocumentStarter = s }
     }

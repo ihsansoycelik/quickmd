@@ -106,9 +106,30 @@
 "Light" = "Açık";
 "Dark" = "Koyu";
 "System" = "Sistem";
+"Typewriter Scrolling" = "Daktilo Kaydırma";
+"Focus Mode" = "Odak Modu";
+"Go to Heading…" = "Başlığa Git…";
 "Word Count" = "Kelime Sayısı";
 "Show Tab Bar" = "Sekme Çubuğunu Göster";
 "Enter Full Screen" = "Tam Ekrana Geç";
+"%@ words · %@ min" = "%@ kelime · %@ dk";
+"No headings in this note" = "Bu notta başlık yok";
+"Start a note" = "Bir nota başla";
+"Or just type. Press / for headings, lists and more." = "Ya da yazmaya başla. Başlık, liste ve daha fazlası için / yaz.";
+"Use QuickMD for Markdown files?" = "Markdown dosyaları için QuickMD kullanılsın mı?";
+"Finder can open .md notes in QuickMD by default. You can change this later in Settings." = "Finder .md notlarını varsayılan olarak QuickMD’de açabilir. Bunu daha sonra Ayarlar’dan değiştirebilirsiniz.";
+"Not Now" = "Şimdi Değil";
+"Look" = "Görünüm";
+"Writing" = "Yazma";
+"Files" = "Dosyalar";
+"Typewriter scrolling" = "Daktilo kaydırma";
+"Focus mode" = "Odak modu";
+"Show word count in title" = "Başlıkta kelime sayısını göster";
+"Keeps the line you’re on near the middle of the window." = "Üzerinde olduğunuz satırı pencerenin ortasına yakın tutar.";
+"Dims everything except the paragraph under the caret." = "İmlecin bulunduğu paragraf dışındaki her şeyi soluklaştırır.";
+"Shows words and reading time under the window title." = "Pencere başlığının altında kelime ve okuma süresini gösterir.";
+"Opening another note adds a tab instead of a new window." = "Başka bir not açmak yeni pencere yerine sekme ekler.";
+"When an agent writes an open note, the change types itself in." = "Bir ajan açık bir nota yazınca değişiklik kendini yazar.";
 
 /* Window, Help */
 "Window" = "Pencere";
