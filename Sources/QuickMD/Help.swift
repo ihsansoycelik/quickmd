@@ -40,12 +40,14 @@ enum Help {
     - The window title shows a live word count while you write (turn it off in Settings).
     - View › Word Count (⌥⌘I) shows words, characters and reading time, for the selection too.
     - An empty new note offers a few starters; type `/` any time for blocks.
+    - Very large files open as plain text; View › Style Large File turns styling back on.
 
     ## Files
 
     - Notes save themselves. File › Browse All Versions… goes back to earlier versions; File › Revert To Saved returns to the last saved copy.
-    - File › Export as HTML or PDF, Edit › Copy as HTML, File › Print.
-    - When another app changes an open note and nothing is unsaved, QuickMD reloads it.
+    - File › Export as HTML or PDF, Edit › Copy as HTML, Edit › Copy as Rich Text, File › Print.
+    - Export blocks remote https images by default (Settings › Allow remote images in export).
+    - When another app changes an open note and nothing is unsaved, QuickMD reloads it. If you have unsaved edits, it asks before reloading.
     - Reopened notes come back with the caret and the view where you left them.
     - In any app, select text and choose Services › New QuickMD Note With Selection.
 
@@ -94,12 +96,14 @@ enum Help {
     - Yazarken pencere başlığında canlı kelime sayısı görünür (Ayarlar’dan kapatılabilir).
     - Görüntü › Kelime Sayısı (⌥⌘I) kelime, karakter ve okuma süresini gösterir; seçim için de.
     - Boş yeni bir not birkaç başlangıç önerisi sunar; bloklar için istediğiniz zaman `/` yazın.
+    - Çok büyük dosyalar düz metin olarak açılır; Görüntü › Büyük Dosyayı Biçimlendir biçimlendirmeyi yeniden açar.
 
     ## Dosyalar
 
     - Notlar kendiliğinden kaydedilir. Dosya › Tüm Sürümlere Göz At… eski sürümlere götürür; Dosya › Kaydedilmiş Sürüme Dön son kaydedilen kopyaya döner.
-    - Dosya › HTML ya da PDF olarak dışa aktar, Düzen › HTML Olarak Kopyala, Dosya › Yazdır.
-    - Açık bir notu başka bir uygulama değiştirirse ve kaydedilmemiş bir şey yoksa QuickMD onu yeniden yükler.
+    - Dosya › HTML ya da PDF olarak dışa aktar, Düzen › HTML Olarak Kopyala, Düzen › Zengin Metin Olarak Kopyala, Dosya › Yazdır.
+    - Dışa aktarma varsayılan olarak uzak https görsellerini engeller (Ayarlar › Dışa aktarmada uzak görsellere izin ver).
+    - Açık bir notu başka bir uygulama değiştirirse ve kaydedilmemiş bir şey yoksa QuickMD onu yeniden yükler. Kaydedilmemiş düzenlemeler varsa yeniden yüklemeden önce sorar.
     - Yeniden açılan not, imleç ve görünüm bıraktığınız yerde açılır.
     - Herhangi bir uygulamada metin seçip Servisler › Seçimle Yeni QuickMD Notu’nu seçebilirsiniz.
 

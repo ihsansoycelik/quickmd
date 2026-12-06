@@ -27,7 +27,15 @@ Merged pull requests from other people: pull them before you start new work (`gi
 
    It runs the tests, writes the version into `Packaging/version`, builds `build/QuickMD.app`, zips it, tags `vX.Y.Z`, pushes, and creates the GitHub release with the changelog section as notes.
 
-These downloads are ad-hoc signed, not notarized, and the release notes say how to open them. Notarized builds need an Apple Developer ID; when there is one, add `codesign` with the Developer ID and `xcrun notarytool submit --wait` to `release.sh` before the zip step.
+By default downloads are ad-hoc signed, not notarized, and the release notes say how to open them. For a notarized build, store notary credentials once (`xcrun notarytool store-credentials`) and run:
+
+```sh
+export DEVELOPER_ID_APPLICATION="Developer ID Application: Your Name (TEAMID)"
+export NOTARYTOOL_PROFILE="your-profile-name"
+./scripts/release.sh X.Y.Z
+```
+
+`release.sh` then codesigns with the runtime option, submits the zip, staples the app, and re-zips.
 
 ## Mac App Store
 

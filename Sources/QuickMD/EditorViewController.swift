@@ -539,37 +539,52 @@ final class EditorViewController: NSViewController, NSTextViewDelegate, NSTextSt
     private static let chunkSize = 80_000
     /// Past this (UTF-16 units ≈ a 5 MB file), the note keeps its source
     /// look: markdown styling a note that big costs more than it gives.
-    private static let plainTextLimit = 2_500_000
+    static let plainTextLimit = 2_500_000
     /// Where chunk styling has reached; `length` when fully styled.
     private var styledUpTo = 0
     private var chunkWork: DispatchWorkItem?
     /// The note is past the plain-text limit: no markdown styling.
-    private var isPlainText = false
+    private(set) var isUsingPlainText = false
+    /// View › Style Large File: style anyway past `plainTextLimit`.
+    var forceMarkdownStyle = false
 
     /// Styles the note for display: small notes at once, big ones in
     /// chunks that keep the opening screen quick, huge ones as plain text.
+    /// Progressive mode styles the visible range first so the opening
+    /// screen is ready before the rest of a long note fills in.
     func restyleForDisplay() {
         chunkWork?.cancel()
         chunkWork = nil
         guard let storage = textView.textStorage else { return }
         let length = (storage.string as NSString).length
-        guard length <= Self.plainTextLimit else {
-            isPlainText = true
+        if !forceMarkdownStyle, length > Self.plainTextLimit {
+            isUsingPlainText = true
             styledUpTo = length
             applyPlainTextLook(storage)
             applyFocusDim()
+            onStatsNeedUpdate?()
             return
         }
-        isPlainText = false
+        isUsingPlainText = false
         guard length > Self.progressiveLimit else {
             styledUpTo = length
             restyle()
+            onStatsNeedUpdate?()
             return
         }
+        // Visible area first: style from the first on-screen character,
+        // then walk the rest of the note in chunks.
         styledUpTo = 0
+        let visibleStart = position.top
+        if visibleStart > 0, visibleStart < length {
+            let firstEnd = min(visibleStart + Self.chunkSize, length)
+            restyle(chunk: NSRange(location: 0, length: firstEnd))
+            styledUpTo = firstEnd
+        }
         styleNextChunk()
         scheduleChunk()
         applyFocusDim()
+        onStatsNeedUpdate?()
     }
 
     /// One chunk of a progressive restyle, ending on a blank line where

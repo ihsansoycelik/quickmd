@@ -44,6 +44,7 @@ private final class SettingsViewController: NSViewController {
     private lazy var typewriter = NSButton(checkboxWithTitle: L("Typewriter scrolling"), target: self, action: #selector(toggleTypewriter(_:)))
     private lazy var focus = NSButton(checkboxWithTitle: L("Focus mode"), target: self, action: #selector(toggleFocus(_:)))
     private lazy var wordCount = NSButton(checkboxWithTitle: L("Show word count in title"), target: self, action: #selector(toggleWordCount(_:)))
+    private lazy var remoteImages = NSButton(checkboxWithTitle: L("Allow remote images in export"), target: self, action: #selector(toggleRemoteImages(_:)))
     private lazy var starter = NSPopUpButton(frame: .zero, pullsDown: false)
     private lazy var defaultApp = NSButton(
         title: L("Make Default for .md"), target: NSApp.delegate, action: #selector(AppDelegate.makeDefault(_:))
@@ -96,6 +97,7 @@ private final class SettingsViewController: NSViewController {
         section(L("Files"), [
             toggle(tabs, L("Opening another note adds a tab instead of a new window.")),
             toggle(live, L("When an agent writes an open note, the change types itself in.")),
+            toggle(remoteImages, L("Lets HTML and PDF export load https images. Off by default so notes can’t track you.")),
             labeled(L("Default app"), defaultApp),
         ])
 
@@ -158,6 +160,7 @@ private final class SettingsViewController: NSViewController {
         typewriter.state = Settings.typewriterScrolling ? .on : .off
         focus.state = Settings.focusMode ? .on : .off
         wordCount.state = Settings.showWordCountInTitle ? .on : .off
+        remoteImages.state = Settings.allowRemoteImages ? .on : .off
         if let item = starter.itemArray.first(where: { $0.representedObject as? String == Settings.newDocumentStarter.rawValue }) {
             starter.select(item)
         }
@@ -176,6 +179,7 @@ private final class SettingsViewController: NSViewController {
     @objc private func toggleTypewriter(_ sender: NSButton) { Settings.typewriterScrolling = sender.state == .on }
     @objc private func toggleFocus(_ sender: NSButton) { Settings.focusMode = sender.state == .on }
     @objc private func toggleWordCount(_ sender: NSButton) { Settings.showWordCountInTitle = sender.state == .on }
+    @objc private func toggleRemoteImages(_ sender: NSButton) { Settings.allowRemoteImages = sender.state == .on }
     @objc private func chooseStarter(_ sender: NSPopUpButton) {
         if let s = Starter(rawValue: sender.selectedItem?.representedObject as? String ?? "") { Settings.newDocumentStarter = s }
     }

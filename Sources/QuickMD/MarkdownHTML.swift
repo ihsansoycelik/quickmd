@@ -1085,9 +1085,13 @@ enum MarkdownHTML {
 
     /// A full HTML page around rendered markdown, in the editor's one
     /// look (`Design`, `Palette`): monospaced, a 64ch column, grey marks.
+    ///
+    /// - Parameter allowRemoteImages: when false (the default for export
+    ///   and print), the CSP omits `https:` from `img-src` / `media-src`
+    ///   so a note can't phone home as a tracking pixel.
     static func page(
         body: String, title: String, theme: Theme, fontSize: CGFloat, baseURL: URL?,
-        transparent: Bool = false, assets: Assets = .cdn
+        transparent: Bool = false, assets: Assets = .cdn, allowRemoteImages: Bool = false
     ) -> String {
         let base = baseURL.map { "<base href=\"\(escape($0.absoluteString))\">" } ?? ""
         let language = Locale.current.language.languageCode?.identifier ?? "en"
@@ -1101,16 +1105,15 @@ enum MarkdownHTML {
 
         // Scripts run only with this page's nonce: nothing a note
         // smuggles in can execute, nor fetch, frame or submit anything.
-        // Images and media are limited to https (plus local/data/blob): a bare `*`
-        // also admitted plain http and arbitrary schemes, so a note could pull in
-        // an insecure or non-web URL. A remote https image can still act as a
-        // tracking pixel — that trade-off stays, and is why there is no `*` here.
+        // Images and media stay on local/data/blob unless the caller
+        // explicitly allows https (Settings › Allow remote images).
         let nonce = UUID().uuidString.replacingOccurrences(of: "-", with: "")
         let local = "'self' quickmd: file:"
+        let remote = allowRemoteImages ? " https:" : ""
         var head = """
         <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-\(nonce)'; \
-        style-src 'unsafe-inline' \(local) https:; font-src \(local) data: https:; img-src \(local) data: blob: https:; \
-        media-src \(local) https:; connect-src 'none'; frame-src 'none'; object-src 'none'; form-action 'none'; base-uri \(local)">
+        style-src 'unsafe-inline' \(local) https:; font-src \(local) data: https:; img-src \(local) data: blob:\(remote); \
+        media-src \(local)\(remote); connect-src 'none'; frame-src 'none'; object-src 'none'; form-action 'none'; base-uri \(local)">
         """
         let hasMath = body.contains("class=\"math")
         let hasMermaid = body.contains("class=\"mermaid\"")

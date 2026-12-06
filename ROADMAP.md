@@ -4,11 +4,8 @@ What's planned, roughly in order. Each step can ship on its own. Open issues hav
 
 ## Next
 
-- Performance: restyle the visible area first, plain-text mode for very large files.
-- Remote images off by default in export and print, with a setting to allow them.
-- Copy as Rich Text.
-- Draw tables as a grid in the editor without changing the file.
-- Notarized downloads on GitHub Releases and a Homebrew cask.
+- Notarized downloads on GitHub Releases (script hooks ship; needs Developer ID credentials) and a Homebrew cask.
+- Draw tables as a grid polish if gaps remain beyond the current layout manager.
 
 ## Later
 
@@ -18,6 +15,13 @@ What's planned, roughly in order. Each step can ship on its own. Open issues hav
 - Front matter shown as a properties box.
 - Folder mode: file tree, folder search, `[[wiki links]]` and backlinks.
 - More interface languages.
+
+## Shipped recently (MVP track)
+
+- Copy as Rich Text; remote images off by default; dirty-disk conflict sheet.
+- Plain-text mode for large files with Style Large File; visible-first progressive restyle.
+- Typewriter, Focus, Go to Heading, empty starters, title word count.
+- macOS CI for `swift test`; optional notarization env in `release.sh`.
 
 ## Not planned
 

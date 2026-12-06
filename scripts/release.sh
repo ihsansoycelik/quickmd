@@ -46,21 +46,56 @@ if [[ -n "$(git status --porcelain Packaging/version)" ]]; then
 fi
 
 ./scripts/build-app.sh
+
+APP="build/QuickMD.app"
 ZIP="build/QuickMD-$VERSION.zip"
-rm -f "$ZIP"
-ditto -c -k --sequesterRsrc --keepParent build/QuickMD.app "$ZIP"
+NOTARIZED=0
+
+# Optional Developer ID + notarization (issue #5). Set:
+#   DEVELOPER_ID_APPLICATION="Developer ID Application: Name (TEAMID)"
+#   NOTARYTOOL_PROFILE="notarytool-profile-name"   # from `xcrun notarytool store-credentials`
+if [[ -n "${DEVELOPER_ID_APPLICATION:-}" && -n "${NOTARYTOOL_PROFILE:-}" ]]; then
+  echo "Signing with $DEVELOPER_ID_APPLICATION…"
+  codesign --force --deep --options runtime --timestamp \
+    --sign "$DEVELOPER_ID_APPLICATION" "$APP"
+  codesign --verify --deep --strict "$APP"
+  rm -f "$ZIP"
+  ditto -c -k --sequesterRsrc --keepParent "$APP" "$ZIP"
+  echo "Submitting to Apple notary service…"
+  xcrun notarytool submit "$ZIP" --keychain-profile "$NOTARYTOOL_PROFILE" --wait
+  xcrun stapler staple "$APP"
+  rm -f "$ZIP"
+  ditto -c -k --sequesterRsrc --keepParent "$APP" "$ZIP"
+  NOTARIZED=1
+else
+  rm -f "$ZIP"
+  ditto -c -k --sequesterRsrc --keepParent "$APP" "$ZIP"
+fi
+
 SHA="$(shasum -a 256 "$ZIP" | cut -d' ' -f1)"
 
-NOTES="$NOTES
+if [[ "$NOTARIZED" -eq 1 ]]; then
+  NOTES="$NOTES
+
+---
+
+Notarized Developer ID build. Drag QuickMD.app to Applications and open it.
+
+SHA-256 of QuickMD-$VERSION.zip: \`$SHA\`"
+else
+  NOTES="$NOTES
 
 ---
 
 Not notarized yet: on first launch right-click QuickMD.app and choose Open, or run
 \`xattr -dr com.apple.quarantine /Applications/QuickMD.app\`.
 
+To publish a notarized build, set \`DEVELOPER_ID_APPLICATION\` and \`NOTARYTOOL_PROFILE\` and re-run.
+
 SHA-256 of QuickMD-$VERSION.zip: \`$SHA\`"
+fi
 
 git tag -a "$TAG" -m "QuickMD $VERSION"
 git push -q origin main "$TAG"
 gh release create "$TAG" "$ZIP" --title "QuickMD $VERSION" --notes "$NOTES" ${DRAFT:+--draft}
-echo "Released $TAG ($ZIP, sha256 $SHA)"
+echo "Released $TAG ($ZIP, sha256 $SHA, notarized=$NOTARIZED)"

@@ -16,10 +16,18 @@ Notable changes to QuickMD. The format follows [Keep a Changelog](https://keepac
 - Go to Heading… (⇧⌘O) for outline jumps without a sidebar.
 - Empty-note starter chips (Note, To-Do, Meeting, Journal) and a first-launch default-app offer.
 - Live word count under the window title; Settings groups Look / Writing / Files with short help.
+- Edit › Copy as Rich Text for pasting into Mail, Pages and Notes.
+- When a dirty note changes on disk, QuickMD asks before reloading.
+- View › Style Large File and a plain-text subtitle for notes past the styling limit.
+- Optional Developer ID notarization in `scripts/release.sh` via env vars.
+- GitHub Actions `swift test` on macOS for `main` and `cursor/**` PRs.
 
 ### Changed
 
 - Slightly wider measure (66 characters), taller leading and heading scale, warmer paper palette.
+- Progressive restyle covers the visible range in the first chunk.
+- Print and PDF export show an error when WebKit fails or times out.
+- Support page documents Settings › Files for the default-app control.
 
 ### Fixed
 
@@ -37,3 +45,4 @@ Notable changes to QuickMD. The format follows [Keep a Changelog](https://keepac
 - Image alt and title text can't break out of their attributes; `<plaintext>` is dropped.
 - Zero-padded character references and `[[wiki links]]` can't smuggle a `javascript:` URL.
 - Raw HTML in notes is sanitised; the export's Content-Security-Policy no longer allows every scheme for images and media.
+- Remote `https:` images in export and print are blocked by default; Settings › Allow remote images in export turns them back on.
