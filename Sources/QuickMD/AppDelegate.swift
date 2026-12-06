@@ -39,6 +39,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
             makeDefault(nil)
         }
         #endif
+        offerWelcomeIfNeeded()
+    }
+
+    /// First launch: one quiet offer to become the default .md app, then
+    /// leave the writing surface alone. Matches the roadmap's welcome step
+    /// without a splash screen or wizard.
+    private func offerWelcomeIfNeeded() {
+        guard !Settings.hasCompletedWelcome else { return }
+        Settings.hasCompletedWelcome = true
+        guard !AppDelegate.isDefaultApp else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { [weak self] in
+            guard let self else { return }
+            let alert = NSAlert()
+            alert.messageText = L("Use QuickMD for Markdown files?")
+            alert.informativeText = L("Finder can open .md notes in QuickMD by default. You can change this later in Settings.")
+            alert.addButton(withTitle: L("Make Default for .md"))
+            alert.addButton(withTitle: L("Not Now"))
+            if alert.runModal() == .alertFirstButtonReturn {
+                self.makeDefault(nil)
+            }
+        }
     }
 
     /// App-wide appearance: a fixed Light/Dark choice reaches menus and

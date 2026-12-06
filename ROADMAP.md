@@ -13,7 +13,7 @@ What's planned, roughly in order. Each step can ship on its own. Open issues hav
 ## Later
 
 - Quick Look extension.
-- Welcome note, "What's New" and the default-app question on first launch.
+- "What's New" sheet on update (first-launch default-app offer already ships).
 - App Intents (Shortcuts).
 - Front matter shown as a properties box.
 - Folder mode: file tree, folder search, `[[wiki links]]` and backlinks.

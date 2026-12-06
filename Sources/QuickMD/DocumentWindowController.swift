@@ -52,6 +52,11 @@ final class DocumentWindowController: NSWindowController, NSWindowDelegate, NSMe
 
         document.editor = editor
         editor.textView.baseURL = document.fileURL?.deletingLastPathComponent()
+        editor.onEmptyStarter = { [weak self] starter in self?.applyEmptyStarter(starter) }
+        editor.onStatsNeedUpdate = { [weak self] in
+            self?.refreshSubtitle()
+            self?.refreshEmptyStarter()
+        }
         // A note an agent wrote a moment ago (opened right after it was
         // written) plays in from empty, as if it were still being typed.
         if Settings.liveWriting, let written = document.fileModificationDate, -written.timeIntervalSinceNow < 3 {
@@ -63,7 +68,44 @@ final class DocumentWindowController: NSWindowController, NSWindowDelegate, NSMe
                 RunLoop.main.perform(inModes: [.common]) { [weak self] in MainActor.assumeIsolated { self?.editor.restore(position) } }
             }
         }
+        refreshEmptyStarter()
         applyTheme()
+        refreshSubtitle()
+    }
+
+    private func applyEmptyStarter(_ starter: Starter) {
+        guard let document = markdownDocument else { return }
+        document.text = starter.text
+        editor.load(starter.text)
+        if !starter.text.isEmpty {
+            document.updateChangeCount(.changeDone)
+            editor.placeCaretAtFirstBlank()
+        }
+        refreshEmptyStarter()
+        refreshSubtitle()
+    }
+
+    private func refreshEmptyStarter() {
+        let blank = markdownDocument?.fileURL == nil
+            && !(markdownDocument?.isDocumentEdited ?? false)
+            && editor.currentText.isEmpty
+        editor.showsEmptyStarter = blank
+    }
+
+    private func refreshSubtitle() {
+        guard let window else { return }
+        guard Settings.showWordCountInTitle else {
+            window.subtitle = ""
+            return
+        }
+        let text = editor.currentText
+        guard !text.isEmpty else {
+            window.subtitle = ""
+            return
+        }
+        let counts = Self.counts(text)
+        let minutes = max(1, Int((Double(counts.words) / 230).rounded(.up)))
+        window.subtitle = String(format: L("%@ words · %@ min"), Self.number(counts.words), Self.number(minutes))
     }
 
     func windowWillClose(_ notification: Notification) { savePosition() }
@@ -113,6 +155,8 @@ final class DocumentWindowController: NSWindowController, NSWindowDelegate, NSMe
         // Settings › Open documents in tabs should reach windows that
         // are already open, not just the next one.
         window?.tabbingMode = Settings.opensInTabs ? .preferred : .disallowed
+        refreshSubtitle()
+        refreshEmptyStarter()
     }
 
     // MARK: Export
@@ -200,6 +244,19 @@ final class DocumentWindowController: NSWindowController, NSWindowDelegate, NSMe
         alert.beginSheetModal(for: window)
     }
 
+    /// View › Go to Heading…: jump the caret without a sidebar.
+    @objc func showOutline(_ sender: Any?) {
+        editor.textView.toggleOutline()
+    }
+
+    @objc func toggleTypewriterScrolling(_ sender: Any?) {
+        Settings.typewriterScrolling.toggle()
+    }
+
+    @objc func toggleFocusMode(_ sender: Any?) {
+        Settings.focusMode.toggle()
+    }
+
     static func counts(_ text: String) -> (words: Int, characters: Int) {
         var words = 0
         text.enumerateSubstrings(in: text.startIndex..., options: [.byWords, .substringNotRequired]) { _, _, _, _ in words += 1 }
@@ -212,6 +269,10 @@ final class DocumentWindowController: NSWindowController, NSWindowDelegate, NSMe
         switch menuItem.action {
         case #selector(printRenderedDocument(_:)), #selector(exportPDF(_:)):
             return printer == nil
+        case #selector(toggleTypewriterScrolling(_:)):
+            menuItem.state = Settings.typewriterScrolling ? .on : .off
+        case #selector(toggleFocusMode(_:)):
+            menuItem.state = Settings.focusMode ? .on : .off
         default:
             break
         }

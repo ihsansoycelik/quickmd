@@ -34,7 +34,12 @@ enum Help {
     - One look, after iA Writer: a monospaced face in a centred column, Markdown's marks in grey.
     - View › Appearance picks light, dark or the system setting.
     - View › Bigger (⌘+ or ⌘=) and Smaller (⌘−) change the text size.
+    - View › Typewriter Scrolling (⇧⌘D) keeps the line you're on near the middle of the window.
+    - View › Focus Mode (⇧⌘F) dims other paragraphs so the one under the caret stands out.
+    - View › Go to Heading… (⇧⌘O) jumps around a long note without a sidebar.
+    - The window title shows a live word count while you write (turn it off in Settings).
     - View › Word Count (⌥⌘I) shows words, characters and reading time, for the selection too.
+    - An empty new note offers a few starters; type `/` any time for blocks.
 
     ## Files
 
@@ -83,7 +88,12 @@ enum Help {
     - Tek görünüm: ortalanmış bir sütunda eş aralıklı yazı, Markdown işaretleri gri.
     - Görüntü › Görünüm açık, koyu ya da sistem ayarını seçer.
     - Görüntü › Büyüt (⌘+ ya da ⌘=) ve Küçült (⌘−) yazı boyutunu değiştirir.
+    - Görüntü › Daktilo Kaydırma (⇧⌘D) üzerinde olduğunuz satırı pencerenin ortasına yakın tutar.
+    - Görüntü › Odak Modu (⇧⌘F) diğer paragrafları soluklaştırır; imlecin olduğu paragraf öne çıkar.
+    - Görüntü › Başlığa Git… (⇧⌘O) kenar çubuğu olmadan uzun notta gezinmenizi sağlar.
+    - Yazarken pencere başlığında canlı kelime sayısı görünür (Ayarlar’dan kapatılabilir).
     - Görüntü › Kelime Sayısı (⌥⌘I) kelime, karakter ve okuma süresini gösterir; seçim için de.
+    - Boş yeni bir not birkaç başlangıç önerisi sunar; bloklar için istediğiniz zaman `/` yazın.
 
     ## Dosyalar
 

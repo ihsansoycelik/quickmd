@@ -5,8 +5,14 @@ import AppKit
 final class EditorViewController: NSViewController, NSTextViewDelegate, NSTextStorageDelegate, NSLayoutManagerDelegate {
     let textView: MarkdownTextView
     private let scrollView: NSScrollView
+    private let emptyStarter = EmptyStarterView()
     private var pendingEdit: NSRange?
     private var settingsObserver: Any?
+    private var typewriterWork: DispatchWorkItem?
+    /// Set by the window so empty-state templates create a real document change.
+    var onEmptyStarter: ((Starter) -> Void)?
+    /// Called when the note's text changes, so the window can refresh its subtitle.
+    var onStatsNeedUpdate: (() -> Void)?
 
     /// While a live change plays in, the text it's heading for.
     var currentText: String { playback?.target ?? textView.string }
@@ -40,6 +46,7 @@ final class EditorViewController: NSViewController, NSTextViewDelegate, NSTextSt
     deinit {
         if let settingsObserver { NotificationCenter.default.removeObserver(settingsObserver) }
         playback?.timer?.invalidate()
+        typewriterWork?.cancel()
     }
 
     override func loadView() {
@@ -80,13 +87,22 @@ final class EditorViewController: NSViewController, NSTextViewDelegate, NSTextSt
         textView.setAccessibilityLabel(L("Note text"))
         textView.textStorage?.delegate = self
 
+        emptyStarter.translatesAutoresizingMaskIntoConstraints = false
+        emptyStarter.isHidden = true
+        emptyStarter.onPick = { [weak self] starter in self?.onEmptyStarter?(starter) }
+
         root.addSubview(scrollView)
+        root.addSubview(emptyStarter)
         NSLayoutConstraint.activate([
             // Below the title bar, so text never scrolls under the title.
             scrollView.topAnchor.constraint(equalTo: root.safeAreaLayoutGuide.topAnchor),
             scrollView.leadingAnchor.constraint(equalTo: root.leadingAnchor),
             scrollView.trailingAnchor.constraint(equalTo: root.trailingAnchor),
             scrollView.bottomAnchor.constraint(equalTo: root.bottomAnchor),
+            emptyStarter.topAnchor.constraint(equalTo: root.safeAreaLayoutGuide.topAnchor),
+            emptyStarter.leadingAnchor.constraint(equalTo: root.leadingAnchor),
+            emptyStarter.trailingAnchor.constraint(equalTo: root.trailingAnchor),
+            emptyStarter.bottomAnchor.constraint(equalTo: root.bottomAnchor),
         ])
         view = root
 
@@ -94,11 +110,13 @@ final class EditorViewController: NSViewController, NSTextViewDelegate, NSTextSt
             forName: .editorSettingsChanged, object: nil, queue: .main
         ) { [weak self] _ in self?.applySettings() }
         applySettings()
+        updateEmptyStarter()
     }
 
     override func viewDidLayout() {
         super.viewDidLayout()
         updateColumn()
+        if Settings.typewriterScrolling { scheduleTypewriterScroll() }
     }
 
     // MARK: Text
@@ -106,7 +124,11 @@ final class EditorViewController: NSViewController, NSTextViewDelegate, NSTextSt
     func load(_ text: String) {
         finishPlayback()
         imageCache.removeAll()  // a reload may come with new pictures
-        guard text != textView.string else { return }
+        guard text != textView.string else {
+            updateEmptyStarter()
+            onStatsNeedUpdate?()
+            return
+        }
         let selection = textView.selectedRange()
         textView.string = text
         pendingEdit = nil
@@ -114,6 +136,22 @@ final class EditorViewController: NSViewController, NSTextViewDelegate, NSTextSt
         let length = (text as NSString).length
         textView.setSelectedRange(NSRange(location: min(selection.location, length), length: 0))
         textView.undoManager?.removeAllActions()
+        updateEmptyStarter()
+        onStatsNeedUpdate?()
+        applyFocusDim()
+        scheduleTypewriterScroll()
+    }
+
+    /// Whether the empty-state chips should show. The window sets this
+    /// for untitled, unsaved blanks only.
+    var showsEmptyStarter = false {
+        didSet { updateEmptyStarter() }
+    }
+
+    private func updateEmptyStarter() {
+        let show = showsEmptyStarter && textView.string.isEmpty
+        emptyStarter.isHidden = !show
+        emptyStarter.apply(theme: Settings.theme)
     }
 
     /// Caret and first visible character, for reopening the note there.
@@ -348,6 +386,8 @@ final class EditorViewController: NSViewController, NSTextViewDelegate, NSTextSt
     private var activeTable: NSRange?
 
     private func updateActiveLine() {
+        applyFocusDim()
+        scheduleTypewriterScroll()
         guard isReading, let layoutManager = textView.layoutManager else { return }
         let ns = textView.string as NSString
         let caret = min(textView.selectedRange().location, ns.length)
@@ -582,12 +622,14 @@ final class EditorViewController: NSViewController, NSTextViewDelegate, NSTextSt
         guard let storage = textView.textStorage else { return }
         guard !isPlainText else {
             applyPlainTextLook(storage)
+            applyFocusDim()
             return
         }
         MarkdownStyler.restyle(
             storage, size: Settings.fontSize, theme: Settings.theme,
             edited: edited, chunk: chunk, fenceIndex: fenceIndex
         )
+        applyFocusDim()
     }
 
     func textStorage(
@@ -614,6 +656,9 @@ final class EditorViewController: NSViewController, NSTextViewDelegate, NSTextSt
             pendingEdit = nil
             restyle(edited: edited)
         }
+        updateEmptyStarter()
+        onStatsNeedUpdate?()
+        scheduleTypewriterScroll()
     }
 
     func textViewDidChangeSelection(_ notification: Notification) {
@@ -670,10 +715,13 @@ final class EditorViewController: NSViewController, NSTextViewDelegate, NSTextSt
             layoutManager.tableBodyFont = font
         }
         textView.font = font
-        // An empty note says where to start, and that `/` opens the blocks.
-        // Secondary, but opaque enough to read: syntax grey is for
-        // marks, not for the only sentence on an empty page.
-        let hint = NSAttributedString(string: L("Start writing. Type / to insert a block."), attributes: [
+        updateEmptyStarter()
+        // When the empty-state chips are up the placeholder stays blank;
+        // otherwise a quiet line still points at `/` for blocks.
+        let hintText = emptyStarter.isHidden
+            ? L("Start writing. Type / to insert a block.")
+            : ""
+        let hint = NSAttributedString(string: hintText, attributes: [
             .font: font, .foregroundColor: palette.text.withAlphaComponent(0.68),
             .paragraphStyle: MarkdownStyler.bodyParagraph(font: font),
         ])
@@ -685,21 +733,101 @@ final class EditorViewController: NSViewController, NSTextViewDelegate, NSTextSt
             .foregroundColor: palette.text,
             .paragraphStyle: MarkdownStyler.bodyParagraph(font: font),
         ]
-        if styleChanged { restyleForDisplay() }
+        if styleChanged { restyleForDisplay() } else { applyFocusDim() }
         updateColumn()
+        scheduleTypewriterScroll()
+        onStatsNeedUpdate?()
         textView.needsDisplay = true
     }
 
     /// Size and theme, the only settings that change the text's attributes.
     private var appliedStyle: (size: CGFloat, theme: Theme)?
+    private var focusParagraph = NSRange(location: NSNotFound, length: 0)
+
+    // MARK: Focus mode
+
+    /// Soften runs outside the caret's paragraph with temporary colours
+    /// so a restyle can undo them without rewriting the storage.
+    private func applyFocusDim() {
+        guard let layoutManager = textView.layoutManager, let storage = textView.textStorage else { return }
+        let all = NSRange(location: 0, length: storage.length)
+        if all.length > 0 {
+            layoutManager.removeTemporaryAttribute(.foregroundColor, forCharacterRange: all)
+        }
+        guard Settings.focusMode, storage.length > 0 else {
+            focusParagraph = NSRange(location: NSNotFound, length: 0)
+            return
+        }
+        let ns = storage.string as NSString
+        let caret = min(textView.selectedRange().location, ns.length)
+        let paragraph = ns.paragraphRange(for: NSRange(location: caret, length: 0))
+        focusParagraph = paragraph
+        var index = 0
+        while index < storage.length {
+            var effective = NSRange()
+            let color = storage.attribute(.foregroundColor, at: index, effectiveRange: &effective) as? NSColor
+            let next = NSMaxRange(effective)
+            defer { index = next }
+            guard let color, effective.length > 0 else { continue }
+            let before = NSRange(location: effective.location, length: max(0, paragraph.location - effective.location))
+            let afterStart = NSMaxRange(paragraph)
+            let after = NSRange(location: afterStart, length: max(0, next - afterStart))
+            for piece in [before, after] where piece.length > 0 && NSIntersectionRange(piece, effective).length > 0 {
+                let clipped = NSIntersectionRange(piece, effective)
+                guard clipped.length > 0 else { continue }
+                let dimmed = color.withAlphaComponent(max(0.12, color.alphaComponent * Design.focusDim))
+                layoutManager.addTemporaryAttribute(.foregroundColor, value: dimmed, forCharacterRange: clipped)
+            }
+        }
+        textView.needsDisplay = true
+    }
+
+    // MARK: Typewriter scrolling
+
+    private func scheduleTypewriterScroll() {
+        typewriterWork?.cancel()
+        guard Settings.typewriterScrolling,
+              !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else { return }
+        let work = DispatchWorkItem { [weak self] in self?.centerCaret() }
+        typewriterWork = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.02, execute: work)
+    }
+
+    private func centerCaret() {
+        guard Settings.typewriterScrolling,
+              let layoutManager = textView.layoutManager,
+              let container = textView.textContainer else { return }
+        let length = (textView.string as NSString).length
+        let caret = min(textView.selectedRange().location, max(0, length))
+        let glyph = length == 0 ? 0 : layoutManager.glyphIndexForCharacter(at: min(caret, length - 1))
+        layoutManager.ensureLayout(for: container)
+        let rect = layoutManager.boundingRect(forGlyphRange: NSRange(location: glyph, length: 0), in: container)
+        let origin = textView.textContainerOrigin
+        let caretY = rect.midY + origin.y
+        let visible = scrollView.contentView.bounds
+        let target = caretY - visible.height * Design.typewriterAnchor
+        let maxY = max(0, textView.bounds.height - visible.height)
+        let y = min(max(0, target), maxY)
+        guard abs(y - visible.origin.y) > 0.5 else { return }
+        scrollView.contentView.scroll(to: NSPoint(x: 0, y: y))
+        scrollView.reflectScrolledClipView(scrollView.contentView)
+    }
 
     /// The text keeps to `Design.measure` characters; extra width
-    /// becomes equal margins either side.
+    /// becomes equal margins either side. Typewriter mode adds bottom
+    /// overscroll so the last lines can sit mid-window.
     private func updateColumn() {
         let width = scrollView.contentView.bounds.width
+        let height = scrollView.contentView.bounds.height
         let minimum: CGFloat = 32
         let inset = max(minimum, ((width - Design.columnWidth(size: Settings.fontSize)) / 2).rounded(.down))
-        let size = NSSize(width: inset, height: 40)
+        let size = NSSize(width: inset, height: Design.verticalInset)
         if textView.textContainerInset != size { textView.textContainerInset = size }
+        let bottom: CGFloat = Settings.typewriterScrolling ? max(0, (height * (1 - Design.typewriterAnchor)).rounded()) : 0
+        let insets = NSEdgeInsets(top: 0, left: 0, bottom: bottom, right: 0)
+        if scrollView.contentInsets != insets {
+            scrollView.contentInsets = insets
+            scrollView.scrollerInsets = insets
+        }
     }
 }

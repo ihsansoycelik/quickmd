@@ -12,6 +12,14 @@ Notable changes to QuickMD. The format follows [Keep a Changelog](https://keepac
 - Live agent writing: changes another app writes into an open note type themselves in; `==text==` highlights.
 - Autosave, versions (Browse All Versions…), tabs, find and replace, HTML and PDF export, print.
 - English and Turkish interface, VoiceOver support.
+- Typewriter scrolling (⇧⌘D) and Focus mode (⇧⌘F), matching MarkEdit / MarkText writing aids.
+- Go to Heading… (⇧⌘O) for outline jumps without a sidebar.
+- Empty-note starter chips (Note, To-Do, Meeting, Journal) and a first-launch default-app offer.
+- Live word count under the window title; Settings groups Look / Writing / Files with short help.
+
+### Changed
+
+- Slightly wider measure (66 characters), taller leading and heading scale, warmer paper palette.
 
 ### Fixed
 

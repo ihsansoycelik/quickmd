@@ -16,7 +16,7 @@ struct SnapshotTests {
     - Tek sütun, tek font; uzun satırlar sütun genişliğinde kırılır ve fazla genişlik kenar boşluğu olur.
     - Durum satırı: kelime, satır:sütun, kayıt.
       - İç içe madde bir adım içeride.
-    - [ ] Odak modu
+    - [x] Odak modu
     - [x] Tek tasarım
 
     > Yapı kenara, kelimeler sayfaya. Alıntı da kendi işaretini kenarda taşır.
