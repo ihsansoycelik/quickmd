@@ -55,6 +55,19 @@ final class EmptyStarterView: NSView {
 
     required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
 
+    /// The overlay covers the whole editor so the chips can sit centred, but
+    /// clicks on blank paper must reach the text view underneath.
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        guard let hit = super.hitTest(point) else { return nil }
+        var view: NSView? = hit
+        while let current = view {
+            if current is NSButton { return current }
+            if current === self { break }
+            view = current.superview
+        }
+        return nil
+    }
+
     private func chip(for starter: Starter) -> NSButton {
         let button = NSButton(title: starter.displayName, target: self, action: #selector(pick(_:)))
         button.bezelStyle = .rounded

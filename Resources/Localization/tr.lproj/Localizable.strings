@@ -126,7 +126,7 @@
 "Focus mode" = "Odak modu";
 "Show word count in title" = "Başlıkta kelime sayısını göster";
 "Keeps the line you’re on near the middle of the window." = "Üzerinde olduğunuz satırı pencerenin ortasına yakın tutar.";
-"Dims everything except the paragraph under the caret." = "İmlecin altındaki paragraf dışındaki her şeyi soluklaştırır.";
+"Dims everything except the paragraph under the caret." = "İmlecin bulunduğu paragraf dışındaki her şeyi soluklaştırır.";
 "Shows words and reading time under the window title." = "Pencere başlığının altında kelime ve okuma süresini gösterir.";
 "Opening another note adds a tab instead of a new window." = "Başka bir not açmak yeni pencere yerine sekme ekler.";
 "When an agent writes an open note, the change types itself in." = "Bir ajan açık bir nota yazınca değişiklik kendini yazar.";

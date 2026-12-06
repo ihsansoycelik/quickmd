@@ -130,7 +130,9 @@ private final class SettingsViewController: NSViewController {
         row.orientation = .horizontal
         row.alignment = .centerY
         row.spacing = 12
-        label.widthAnchor.constraint(equalToConstant: 110).isActive = true
+        // Grow for longer locales (e.g. Turkish "Varsayılan uygulama") instead
+        // of clipping at a fixed column width.
+        label.widthAnchor.constraint(greaterThanOrEqualToConstant: 110).isActive = true
         return row
     }
 

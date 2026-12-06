@@ -557,6 +557,7 @@ final class EditorViewController: NSViewController, NSTextViewDelegate, NSTextSt
             isPlainText = true
             styledUpTo = length
             applyPlainTextLook(storage)
+            applyFocusDim()
             return
         }
         isPlainText = false
@@ -568,6 +569,7 @@ final class EditorViewController: NSViewController, NSTextViewDelegate, NSTextSt
         styledUpTo = 0
         styleNextChunk()
         scheduleChunk()
+        applyFocusDim()
     }
 
     /// One chunk of a progressive restyle, ending on a blank line where
@@ -733,7 +735,10 @@ final class EditorViewController: NSViewController, NSTextViewDelegate, NSTextSt
             .foregroundColor: palette.text,
             .paragraphStyle: MarkdownStyler.bodyParagraph(font: font),
         ]
-        if styleChanged { restyleForDisplay() } else { applyFocusDim() }
+        if styleChanged { restyleForDisplay() }
+        // Theme/size changes rebuild colours; always re-dim so focus mode
+        // never keeps a stale temporary colour on plain-text notes.
+        applyFocusDim()
         updateColumn()
         scheduleTypewriterScroll()
         onStatsNeedUpdate?()
