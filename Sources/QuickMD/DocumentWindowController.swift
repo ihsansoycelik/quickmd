@@ -61,12 +61,13 @@ final class DocumentWindowController: NSWindowController, NSWindowDelegate, NSMe
         // written) plays in from empty, as if it were still being typed.
         if Settings.liveWriting, let written = document.fileModificationDate, -written.timeIntervalSinceNow < 3 {
             editor.play(document.text)
+        } else if let url = document.fileURL, let position = Positions.position(for: url) {
+            // Prefer the saved viewport for the first progressive chunk so a
+            // reopened long note styles what you see, not only the top.
+            editor.load(document.text, preferVisibleAt: position.top)
+            RunLoop.main.perform(inModes: [.common]) { [weak self] in MainActor.assumeIsolated { self?.editor.restore(position) } }
         } else {
             editor.load(document.text)
-            // Back where you left it, once the window has its size.
-            if let url = document.fileURL, let position = Positions.position(for: url) {
-                RunLoop.main.perform(inModes: [.common]) { [weak self] in MainActor.assumeIsolated { self?.editor.restore(position) } }
-            }
         }
         refreshEmptyStarter()
         applyTheme()
@@ -246,23 +247,29 @@ final class DocumentWindowController: NSWindowController, NSWindowDelegate, NSMe
 
     /// Edit › Copy as Rich Text: styled paste for Mail, Pages and Notes.
     @objc func copyAsRichText(_ sender: Any?) {
-        let html = Self.htmlFragment(for: editor)
+        let source = Self.selectedSource(for: editor)
+        let html = MarkdownHTML.render(source)
         let pasteboard = NSPasteboard.general
         pasteboard.clearContents()
         if let rich = Self.attributed(fromHTML: html) {
             pasteboard.writeObjects([rich])
             pasteboard.setString(rich.string, forType: .string)
         } else {
-            pasteboard.setString(html, forType: .string)
+            // Plain-text apps must get Markdown source, not HTML tags.
+            pasteboard.setString(source, forType: .string)
         }
         pasteboard.setString(html, forType: .html)
     }
 
+    /// Selected Markdown, or the whole note when nothing is selected.
+    static func selectedSource(for editor: EditorViewController) -> String {
+        let range = editor.textView.selectedRange()
+        return range.length > 0 ? (editor.currentText as NSString).substring(with: range) : editor.currentText
+    }
+
     /// Body HTML for the selection, or the whole note.
     static func htmlFragment(for editor: EditorViewController) -> String {
-        let range = editor.textView.selectedRange()
-        let source = range.length > 0 ? (editor.currentText as NSString).substring(with: range) : editor.currentText
-        return MarkdownHTML.render(source)
+        MarkdownHTML.render(selectedSource(for: editor))
     }
 
     /// HTML fragment → attributed string for the pasteboard (and tests).

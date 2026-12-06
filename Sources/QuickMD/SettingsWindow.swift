@@ -16,13 +16,28 @@ final class SettingsWindowController: NSWindowController {
         window.isReleasedWhenClosed = false
         super.init(window: window)
         window.center()
-        window.setFrameAutosaveName("QuickMDSettings")
+        // Bump when the pane grows so an older autosaved frame cannot clip new rows.
+        window.setFrameAutosaveName("QuickMDSettings.v2")
     }
 
     override func showWindow(_ sender: Any?) {
+        fitContentHeight()
         super.showWindow(sender)
         // The default app may have changed in another app while closed.
         NotificationCenter.default.post(name: .editorSettingsChanged, object: nil)
+    }
+
+    /// Grow the fixed window to the current content so a restored frame
+    /// from an older build cannot clip newly added rows.
+    private func fitContentHeight() {
+        guard let window, let content = contentViewController?.view else { return }
+        content.layoutSubtreeIfNeeded()
+        let fitting = content.fittingSize
+        let width = max(fitting.width, 440)
+        if abs(window.contentLayoutRect.height - fitting.height) > 1
+            || abs(window.contentLayoutRect.width - width) > 1 {
+            window.setContentSize(NSSize(width: width, height: fitting.height))
+        }
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
@@ -44,7 +59,7 @@ private final class SettingsViewController: NSViewController {
     private lazy var typewriter = NSButton(checkboxWithTitle: L("Typewriter scrolling"), target: self, action: #selector(toggleTypewriter(_:)))
     private lazy var focus = NSButton(checkboxWithTitle: L("Focus mode"), target: self, action: #selector(toggleFocus(_:)))
     private lazy var wordCount = NSButton(checkboxWithTitle: L("Show word count in title"), target: self, action: #selector(toggleWordCount(_:)))
-    private lazy var remoteImages = NSButton(checkboxWithTitle: L("Allow remote images in export"), target: self, action: #selector(toggleRemoteImages(_:)))
+    private lazy var remoteImages = NSButton(checkboxWithTitle: L("Allow remote images in export and print"), target: self, action: #selector(toggleRemoteImages(_:)))
     private lazy var starter = NSPopUpButton(frame: .zero, pullsDown: false)
     private lazy var defaultApp = NSButton(
         title: L("Make Default for .md"), target: NSApp.delegate, action: #selector(AppDelegate.makeDefault(_:))
@@ -97,7 +112,7 @@ private final class SettingsViewController: NSViewController {
         section(L("Files"), [
             toggle(tabs, L("Opening another note adds a tab instead of a new window.")),
             toggle(live, L("When an agent writes an open note, the change types itself in.")),
-            toggle(remoteImages, L("Lets HTML and PDF export load https images. Off by default so notes can’t track you.")),
+            toggle(remoteImages, L("Lets HTML, PDF export and Print load https images. Off by default so notes can’t track you.")),
             labeled(L("Default app"), defaultApp),
         ])
 

@@ -98,7 +98,12 @@ final class MarkdownDocument: NSDocument {
     private func reloadFromDisk(_ url: URL) {
         reloadingLive = Settings.liveWriting && editor != nil
         defer { reloadingLive = false }
-        try? revert(toContentsOf: url, ofType: fileType ?? "net.daringfireball.markdown")
+        do {
+            try revert(toContentsOf: url, ofType: fileType ?? "net.daringfireball.markdown")
+        } catch {
+            presentError(error)
+            return
+        }
         if reloadingLive, let window = windowControllers.first?.window {
             window.tabGroup?.selectedWindow = window
             window.orderFrontRegardless()
@@ -108,6 +113,9 @@ final class MarkdownDocument: NSDocument {
     private func offerDiskConflict(at url: URL, modified: Date) {
         guard !offeringConflict, let window = windowControllers.first?.window else { return }
         offeringConflict = true
+        // A dirty background tab must come forward so the sheet is visible.
+        window.tabGroup?.selectedWindow = window
+        window.orderFrontRegardless()
         let alert = NSAlert()
         alert.messageText = L("This note changed on disk")
         alert.informativeText = L("Another app changed the file while you have unsaved edits. Keep your version, or reload and lose your edits.")

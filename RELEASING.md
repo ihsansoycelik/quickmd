@@ -27,15 +27,20 @@ Merged pull requests from other people: pull them before you start new work (`gi
 
    It runs the tests, writes the version into `Packaging/version`, builds `build/QuickMD.app`, zips it, tags `vX.Y.Z`, pushes, and creates the GitHub release with the changelog section as notes.
 
-By default downloads are ad-hoc signed, not notarized, and the release notes say how to open them. For a notarized build, store notary credentials once (`xcrun notarytool store-credentials`) and run:
+By default downloads are ad-hoc signed, not notarized, and the release notes say how to open them. For a notarized build, store credentials under a named profile once, then export that same name:
 
 ```sh
+xcrun notarytool store-credentials quickmd-notary \
+  --apple-id YOUR_APPLE_ID \
+  --team-id YOUR_TEAM_ID \
+  --password YOUR_APP_SPECIFIC_PASSWORD
+
 export DEVELOPER_ID_APPLICATION="Developer ID Application: Your Name (TEAMID)"
-export NOTARYTOOL_PROFILE="your-profile-name"
+export NOTARYTOOL_PROFILE="quickmd-notary"
 ./scripts/release.sh X.Y.Z
 ```
 
-`release.sh` then codesigns with the runtime option, submits the zip, staples the app, and re-zips.
+`release.sh` then codesigns with the runtime option, submits the zip, staples the app, and re-zips. Notarization must be set for that run before the tag is created; an already-published ad-hoc version needs a new version number (or delete the tag and GitHub release first).
 
 After a notarized release, update `Packaging/homebrew/Casks/quickmd.rb` with the version and SHA-256 from the script output and submit it to Homebrew Cask (`brew bump-cask-pr` or a PR).
 

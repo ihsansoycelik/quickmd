@@ -1087,8 +1087,9 @@ enum MarkdownHTML {
     /// look (`Design`, `Palette`): monospaced, a 64ch column, grey marks.
     ///
     /// - Parameter allowRemoteImages: when false (the default for export
-    ///   and print), the CSP omits `https:` from `img-src` / `media-src`
-    ///   so a note can't phone home as a tracking pixel.
+    ///   and print), the CSP omits `https:` from `img-src` so a note
+    ///   can't phone home as a tracking pixel. `media-src` stays local
+    ///   either way — the toggle is images only.
     static func page(
         body: String, title: String, theme: Theme, fontSize: CGFloat, baseURL: URL?,
         transparent: Bool = false, assets: Assets = .cdn, allowRemoteImages: Bool = false
@@ -1105,15 +1106,16 @@ enum MarkdownHTML {
 
         // Scripts run only with this page's nonce: nothing a note
         // smuggles in can execute, nor fetch, frame or submit anything.
-        // Images and media stay on local/data/blob unless the caller
-        // explicitly allows https (Settings › Allow remote images).
+        // Images stay on local/data/blob unless the caller explicitly
+        // allows https (Settings › Allow remote images). Media (audio/
+        // video) stays local even then — the toggle is images-only.
         let nonce = UUID().uuidString.replacingOccurrences(of: "-", with: "")
         let local = "'self' quickmd: file:"
-        let remote = allowRemoteImages ? " https:" : ""
+        let remoteImages = allowRemoteImages ? " https:" : ""
         var head = """
         <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-\(nonce)'; \
-        style-src 'unsafe-inline' \(local) https:; font-src \(local) data: https:; img-src \(local) data: blob:\(remote); \
-        media-src \(local)\(remote); connect-src 'none'; frame-src 'none'; object-src 'none'; form-action 'none'; base-uri \(local)">
+        style-src 'unsafe-inline' \(local) https:; font-src \(local) data: https:; img-src \(local) data: blob:\(remoteImages); \
+        media-src \(local); connect-src 'none'; frame-src 'none'; object-src 'none'; form-action 'none'; base-uri \(local)">
         """
         let hasMath = body.contains("class=\"math")
         let hasMermaid = body.contains("class=\"mermaid\"")

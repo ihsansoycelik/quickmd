@@ -90,7 +90,9 @@ else
 Not notarized yet: on first launch right-click QuickMD.app and choose Open, or run
 \`xattr -dr com.apple.quarantine /Applications/QuickMD.app\`.
 
-To publish a notarized build, set \`DEVELOPER_ID_APPLICATION\` and \`NOTARYTOOL_PROFILE\` and re-run.
+This tag is already published. For a notarized build, set \`DEVELOPER_ID_APPLICATION\` and
+\`NOTARYTOOL_PROFILE\` and run \`./scripts/release.sh\` with a new version (or delete this
+tag and GitHub release first, then re-run the same version).
 
 SHA-256 of QuickMD-$VERSION.zip: \`$SHA\`"
 fi

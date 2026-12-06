@@ -46,7 +46,7 @@ enum Help {
 
     - Notes save themselves. File › Browse All Versions… goes back to earlier versions; File › Revert To Saved returns to the last saved copy.
     - File › Export as HTML or PDF, Edit › Copy as HTML, Edit › Copy as Rich Text, File › Print.
-    - Export blocks remote https images by default (Settings › Allow remote images in export).
+    - Export and Print block remote https images by default (Settings › Allow remote images in export and print).
     - When another app changes an open note and nothing is unsaved, QuickMD reloads it. If you have unsaved edits, it asks before reloading.
     - Reopened notes come back with the caret and the view where you left them.
     - In any app, select text and choose Services › New QuickMD Note With Selection.
