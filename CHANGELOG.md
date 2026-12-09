@@ -44,6 +44,8 @@ Notable changes to QuickMD. The format follows [Keep a Changelog](https://keepac
 
 ### Fixed
 
+- Builds with the stock Command Line Tools toolchain (Swift 6.1): no `NSButton.representedObject`, no `NSEdgeInsets` equality, no main-actor call in a deinit.
+- Wiki links whose target looks like a URL scheme (`[[javascript:…]]`) render as a relative note link instead of a scheme-prefixed href.
 - UTF-16 big-endian files are saved in their own byte order instead of the Mac's.
 - Heading links (`#slug`) work in a note that starts with `---` and `key:` but never closes the front matter.
 - Return at the start of a list line (or inside its number) no longer doubles the marker.

@@ -74,13 +74,13 @@ final class EmptyStarterView: NSView {
         button.isBordered = true
         button.image = NSImage(systemSymbolName: starter.symbol, accessibilityDescription: nil)
         button.imagePosition = .imageLeading
-        button.representedObject = starter.rawValue
+        button.identifier = NSUserInterfaceItemIdentifier(starter.rawValue)
         button.setAccessibilityLabel(starter.displayName)
         return button
     }
 
     @objc private func pick(_ sender: NSButton) {
-        guard let raw = sender.representedObject as? String, let starter = Starter(rawValue: raw) else { return }
+        guard let raw = sender.identifier?.rawValue, let starter = Starter(rawValue: raw) else { return }
         onPick?(starter)
     }
 
