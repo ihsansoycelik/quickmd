@@ -694,7 +694,7 @@ final class EditorViewController: NSViewController, NSTextViewDelegate, NSTextSt
 
     private func restyle(edited: NSRange? = nil, chunk: NSRange? = nil) {
         guard let storage = textView.textStorage else { return }
-        guard !isPlainText else {
+        guard !isUsingPlainText else {
             applyPlainTextLook(storage)
             applyFocusDim()
             return

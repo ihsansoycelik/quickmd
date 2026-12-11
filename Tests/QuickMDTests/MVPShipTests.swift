@@ -94,11 +94,13 @@ struct MVPShipTests {
     }
 
     @Test func legacyDefaultsMigratesMissingKeysOnce() {
-        let into = UserDefaults(suiteName: "quickmd.test.legacy.into.\(UUID().uuidString)")!
-        let previous = UserDefaults(suiteName: "quickmd.test.legacy.prev.\(UUID().uuidString)")!
+        let intoSuite = "quickmd.test.legacy.into.\(UUID().uuidString)"
+        let into = UserDefaults(suiteName: intoSuite)!
+        let prevSuite = "quickmd.test.legacy.prev.\(UUID().uuidString)"
+        let previous = UserDefaults(suiteName: prevSuite)!
         defer {
-            into.removePersistentDomain(forName: into.suiteName!)
-            previous.removePersistentDomain(forName: previous.suiteName!)
+            into.removePersistentDomain(forName: intoSuite)
+            previous.removePersistentDomain(forName: prevSuite)
         }
         previous.set(18.0, forKey: "TextSize")
         previous.set(true, forKey: "FocusMode")
