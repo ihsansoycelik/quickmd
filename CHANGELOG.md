@@ -4,6 +4,8 @@ Notable changes to QuickMD. The format follows [Keep a Changelog](https://keepac
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-12
+
 ### Added
 
 - Help › What’s New: quiet sheet once per marketing version after an update.
@@ -29,7 +31,6 @@ Notable changes to QuickMD. The format follows [Keep a Changelog](https://keepac
 - When a dirty note changes on disk, QuickMD asks before reloading.
 - View › Style Large File and a plain-text subtitle for notes past the styling limit.
 - Optional Developer ID notarization in `scripts/release.sh` via env vars.
-- GitHub Actions `swift test` on macOS for pushes to `main` and `cursor/**`, and for pull requests.
 - Draft Homebrew cask under `Packaging/homebrew/Casks/quickmd.rb` for after the first notarized release.
 
 ### Changed
