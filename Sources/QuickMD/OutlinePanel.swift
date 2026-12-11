@@ -19,7 +19,7 @@ final class OutlinePanel: NSObject, NSTableViewDataSource, NSTableViewDelegate {
         super.init()
     }
 
-    deinit { removeObservers() }
+    deinit { observers.forEach(NotificationCenter.default.removeObserver) }
 
     var isOpen: Bool { panel?.isVisible == true }
 

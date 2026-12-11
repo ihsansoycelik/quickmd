@@ -761,7 +761,10 @@ enum MarkdownHTML {
                     return keep("<img src=\"\(escape(safeURL(path)))\" alt=\"\(escape(m[3].isEmpty ? parts[0] : m[3]))\">")
                 }
             }
-            return keep("<a class=\"wikilink\" href=\"\(escape(safeURL(path + fragment)))\">\(escape(label))</a>")
+            // A target that reads like a URL scheme ("javascript:", "data:") stays a relative note name.
+            let looksLikeScheme = path.range(of: #"^[A-Za-z][A-Za-z0-9+.\-]*(%3A|:)"#, options: [.regularExpression, .caseInsensitive]) != nil
+            let href = (looksLikeScheme ? "./" : "") + path + fragment
+            return keep("<a class=\"wikilink\" href=\"\(escape(safeURL(href)))\">\(escape(label))</a>")
         }
         // Inline HTML tags pass through, sanitised.
         s = replace(s, #"</?[A-Za-z][A-Za-z0-9-]*(?:[^<>"']|"[^"]*"|'[^']*')*>"#) { m in keep(sanitize(m[0])) }

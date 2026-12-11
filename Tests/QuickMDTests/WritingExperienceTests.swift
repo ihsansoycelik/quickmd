@@ -17,7 +17,7 @@ struct WritingExperienceTests {
     @Test func wordCountsIgnoreNewlines() {
         let counts = DocumentWindowController.counts("one two\nthree\n")
         #expect(counts.words == 3)
-        #expect(counts.characters == 13)
+        #expect(counts.characters == 12) // "one two" + "three"; newlines are not counted
     }
 
     @Test func emptyStarterShowsOnlyWhenAskedAndBlank() {

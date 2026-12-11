@@ -179,8 +179,11 @@ final class EditorViewController: NSViewController, NSTextViewDelegate, NSTextSt
         let fields = FrontMatter.fields(in: currentText)
         let show = !fields.isEmpty && !showsEmptyStarter
         frontMatterBanner.isHidden = !show
-        scrollTopToBanner?.isActive = show
-        scrollTopToSafe?.isActive = !show
+        // The constraints only make sense while the scroll view is still under the banner's parent.
+        if scrollView.superview != nil, scrollView.superview === frontMatterBanner.superview {
+            scrollTopToBanner?.isActive = show
+            scrollTopToSafe?.isActive = !show
+        }
         if show {
             frontMatterBanner.show(fields: fields, theme: Settings.theme)
         }
@@ -694,7 +697,7 @@ final class EditorViewController: NSViewController, NSTextViewDelegate, NSTextSt
 
     private func restyle(edited: NSRange? = nil, chunk: NSRange? = nil) {
         guard let storage = textView.textStorage else { return }
-        guard !isPlainText else {
+        guard !isUsingPlainText else {
             applyPlainTextLook(storage)
             applyFocusDim()
             return
@@ -904,7 +907,7 @@ final class EditorViewController: NSViewController, NSTextViewDelegate, NSTextSt
         if textView.textContainerInset != size { textView.textContainerInset = size }
         let bottom: CGFloat = Settings.typewriterScrolling ? max(0, (height * (1 - Design.typewriterAnchor)).rounded()) : 0
         let insets = NSEdgeInsets(top: 0, left: 0, bottom: bottom, right: 0)
-        if scrollView.contentInsets != insets {
+        if scrollView.contentInsets.bottom != insets.bottom || scrollView.contentInsets.top != insets.top {
             scrollView.contentInsets = insets
             scrollView.scrollerInsets = insets
         }
