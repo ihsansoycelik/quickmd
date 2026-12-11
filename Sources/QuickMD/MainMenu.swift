@@ -207,6 +207,7 @@ enum MainMenu {
         menu.addItem(item("Typewriter Scrolling", #selector(DocumentWindowController.toggleTypewriterScrolling(_:)), "d", [.command, .shift]))
         menu.addItem(item("Focus Mode", #selector(DocumentWindowController.toggleFocusMode(_:)), "f", [.command, .shift]))
         menu.addItem(item("Go to Heading…", #selector(DocumentWindowController.showOutline(_:)), "o", [.command, .shift]))
+        menu.addItem(item("Changes Since Open", #selector(DocumentWindowController.showChangesSinceOpen(_:)), "d", [.command, .option]))
         menu.addItem(item("Style Large File", #selector(DocumentWindowController.forceStyleLargeFile(_:))))
         menu.addItem(.separator())
         menu.addItem(item("Word Count", #selector(DocumentWindowController.showWordCount(_:)), "i", [.command, .option]))

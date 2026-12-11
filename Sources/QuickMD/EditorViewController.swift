@@ -6,9 +6,13 @@ final class EditorViewController: NSViewController, NSTextViewDelegate, NSTextSt
     let textView: MarkdownTextView
     private let scrollView: NSScrollView
     private let emptyStarter = EmptyStarterView()
+    private let frontMatterBanner = FrontMatterBanner()
     private var pendingEdit: NSRange?
     private var settingsObserver: Any?
     private var typewriterWork: DispatchWorkItem?
+    private var bannerTop: NSLayoutConstraint?
+    private var scrollTopToBanner: NSLayoutConstraint?
+    private var scrollTopToSafe: NSLayoutConstraint?
     /// Set by the window so empty-state templates create a real document change.
     var onEmptyStarter: ((Starter) -> Void)?
     /// Called when the note's text changes, so the window can refresh its subtitle.
@@ -91,11 +95,25 @@ final class EditorViewController: NSViewController, NSTextViewDelegate, NSTextSt
         emptyStarter.isHidden = true
         emptyStarter.onPick = { [weak self] starter in self?.onEmptyStarter?(starter) }
 
+        frontMatterBanner.isHidden = true
+        frontMatterBanner.onReveal = { [weak self] in self?.revealFrontMatter() }
+
+        root.addSubview(frontMatterBanner)
         root.addSubview(scrollView)
         root.addSubview(emptyStarter)
+        let bannerTop = frontMatterBanner.topAnchor.constraint(equalTo: root.safeAreaLayoutGuide.topAnchor)
+        let scrollTopToBanner = scrollView.topAnchor.constraint(equalTo: frontMatterBanner.bottomAnchor)
+        let scrollTopToSafe = scrollView.topAnchor.constraint(equalTo: root.safeAreaLayoutGuide.topAnchor)
+        self.bannerTop = bannerTop
+        self.scrollTopToBanner = scrollTopToBanner
+        self.scrollTopToSafe = scrollTopToSafe
+        scrollTopToBanner.isActive = false
         NSLayoutConstraint.activate([
+            bannerTop,
+            frontMatterBanner.leadingAnchor.constraint(equalTo: root.leadingAnchor),
+            frontMatterBanner.trailingAnchor.constraint(equalTo: root.trailingAnchor),
             // Below the title bar, so text never scrolls under the title.
-            scrollView.topAnchor.constraint(equalTo: root.safeAreaLayoutGuide.topAnchor),
+            scrollTopToSafe,
             scrollView.leadingAnchor.constraint(equalTo: root.leadingAnchor),
             scrollView.trailingAnchor.constraint(equalTo: root.trailingAnchor),
             scrollView.bottomAnchor.constraint(equalTo: root.bottomAnchor),
@@ -111,6 +129,7 @@ final class EditorViewController: NSViewController, NSTextViewDelegate, NSTextSt
         ) { [weak self] _ in self?.applySettings() }
         applySettings()
         updateEmptyStarter()
+        refreshFrontMatterBanner()
     }
 
     override func viewDidLayout() {
@@ -137,6 +156,7 @@ final class EditorViewController: NSViewController, NSTextViewDelegate, NSTextSt
         textView.setSelectedRange(NSRange(location: min(selection.location, length), length: 0))
         textView.undoManager?.removeAllActions()
         updateEmptyStarter()
+        refreshFrontMatterBanner()
         onStatsNeedUpdate?()
         applyFocusDim()
         scheduleTypewriterScroll()
@@ -152,6 +172,28 @@ final class EditorViewController: NSViewController, NSTextViewDelegate, NSTextSt
         let show = showsEmptyStarter && textView.string.isEmpty
         emptyStarter.isHidden = !show
         emptyStarter.apply(theme: Settings.theme)
+    }
+
+    /// Properties strip for YAML front matter; hidden when there is none.
+    func refreshFrontMatterBanner() {
+        let fields = FrontMatter.fields(in: currentText)
+        let show = !fields.isEmpty && !showsEmptyStarter
+        frontMatterBanner.isHidden = !show
+        scrollTopToBanner?.isActive = show
+        scrollTopToSafe?.isActive = !show
+        if show {
+            frontMatterBanner.show(fields: fields, theme: Settings.theme)
+        }
+    }
+
+    private func revealFrontMatter() {
+        guard let end = MarkdownHTML.frontMatterEnd(currentText.components(separatedBy: "\n")) else { return }
+        // Select the opening fence so the YAML is obvious in the note.
+        let firstLine = (currentText as NSString).lineRange(for: NSRange(location: 0, length: 0))
+        textView.window?.makeFirstResponder(textView)
+        textView.setSelectedRange(firstLine)
+        textView.scrollRangeToVisible(firstLine)
+        _ = end
     }
 
     /// Caret and first visible character, for reopening the note there.
@@ -246,8 +288,10 @@ final class EditorViewController: NSViewController, NSTextViewDelegate, NSTextSt
         playback = p
         let arrived = NSRange(location: at, length: end - (at - p.start))
         restyle(edited: arrived)
-        textView.layoutManager?.addTemporaryAttribute(.backgroundColor, value: glowColor(1), forCharacterRange: arrived)
-        glowRange = NSRange(location: p.start, length: p.typed)
+        if Settings.highlightExternalChanges {
+            textView.layoutManager?.addTemporaryAttribute(.backgroundColor, value: glowColor(1), forCharacterRange: arrived)
+            glowRange = NSRange(location: p.start, length: p.typed)
+        }
         let caret = NSRange(location: p.start + p.typed, length: 0)
         textView.setSelectedRange(caret)
         textView.scrollRangeToVisible(caret)
@@ -283,8 +327,9 @@ final class EditorViewController: NSViewController, NSTextViewDelegate, NSTextSt
     /// The arrived text keeps its glow a moment, then lets it go.
     private func fadeGlow(_ range: NSRange) {
         guard range.length > 0, let layoutManager = textView.layoutManager else { return }
-        // Reduce Motion: leave no fading highlight behind.
-        guard !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else { clearGlow(); return }
+        // Setting off, or Reduce Motion: leave no fading highlight behind.
+        guard Settings.highlightExternalChanges,
+              !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else { clearGlow(); return }
         glowFade?.invalidate()
         glowRange = range
         var step = 0
@@ -677,6 +722,7 @@ final class EditorViewController: NSViewController, NSTextViewDelegate, NSTextSt
             restyle(edited: edited)
         }
         updateEmptyStarter()
+        refreshFrontMatterBanner()
         onStatsNeedUpdate?()
         scheduleTypewriterScroll()
     }
@@ -721,6 +767,7 @@ final class EditorViewController: NSViewController, NSTextViewDelegate, NSTextSt
         let styleChanged = appliedStyle?.size != Settings.fontSize || appliedStyle?.theme != theme
         appliedStyle = (Settings.fontSize, theme)
         view.appearance = NSAppearance(named: theme.appearanceName)
+        refreshFrontMatterBanner()
         textView.insertionPointColor = palette.cursor
         textView.selectedTextAttributes = [.backgroundColor: palette.selection]
         if let layoutManager = textView.layoutManager as? HorizontalRuleLayoutManager {

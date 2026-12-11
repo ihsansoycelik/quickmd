@@ -6,6 +6,10 @@ import AppKit
 // copied in, so the page works offline and on any machine.
 // A developer tool: the sandboxed App Store build can't read a path
 // given on the command line, so it's left out there.
+//
+// `QuickMD file.md` and `QuickMD --wait file.md` open notes from the
+// shell (handy as `$EDITOR` for commit messages). Those stay out of
+// the App Store build for the same sandbox reason.
 #if !APPSTORE
 if let flag = CommandLine.arguments.firstIndex(of: "--render") {
     func fail(_ message: String, _ code: Int32) -> Never {
@@ -40,6 +44,7 @@ if let flag = CommandLine.arguments.firstIndex(of: "--render") {
     print(MarkdownHTML.render(text), terminator: "")
     exit(0)
 }
+LaunchArgs.parse()
 #endif
 
 MainActor.assumeIsolated {

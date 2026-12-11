@@ -6,23 +6,25 @@ What's planned, roughly in order. Each step can ship on its own. Open issues hav
 
 - Run a notarized GitHub Release with Developer ID credentials (`DEVELOPER_ID_APPLICATION` + `NOTARYTOOL_PROFILE`).
 - Submit the draft Homebrew cask in `Packaging/homebrew/Casks/quickmd.rb` after that release.
+- Sparkle auto-update once notarized builds ship (EdDSA key stays on the Mac, not in the repo).
+- README screenshots / short GIF of an agent writing while QuickMD live-reloads.
 - Draw tables as a grid polish if gaps remain beyond the current layout manager.
 
 ## Later
 
-- Quick Look extension.
+- Quick Look extension (leave to ilook if it already covers Markdown).
 - "What's New" sheet on update (first-launch default-app offer already ships).
 - App Intents (Shortcuts).
-- Front matter shown as a properties box.
 - Folder mode: file tree, folder search, `[[wiki links]]` and backlinks.
-- More interface languages.
+- More interface languages (DE, FR, ES, JA — one `good first issue` each).
 
-## Shipped recently (MVP track)
+## Shipped recently
 
+- Agent-era: Changes Since Open, highlight toggle, front-matter properties strip, CLI `--wait`.
 - Copy as Rich Text; remote images off by default; dirty-disk conflict sheet.
 - Plain-text mode for large files with Style Large File; visible-first progressive restyle.
-- Typewriter, Focus, Go to Heading, empty starters, title word count.
-- macOS CI for `swift test`; optional notarization env in `release.sh`.
+- Live agent writing with glow; task checkboxes; typewriter, Focus, Go to Heading.
+- macOS CI for `swift test`; optional notarization env in `release.sh`; docs site refresh.
 
 ## Not planned
 

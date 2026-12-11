@@ -6,6 +6,11 @@ Notable changes to QuickMD. The format follows [Keep a Changelog](https://keepac
 
 ### Added
 
+- View › Changes Since Open (⌥⌘D): unified diff against the text from when the note was opened; Copy Diff on the sheet.
+- Settings › Highlight external changes (on by default) for the live-writing glow.
+- Front-matter properties strip above the note when a YAML block is present.
+- CLI: `QuickMD file.md` opens a note; `QuickMD --wait file.md` exits when the window closes (`$EDITOR`).
+- Measurement test for incremental restyle on mid-size notes; docs site positioning for the agent era.
 - First public release of the source.
 - One live-styled view: the caret line shows its Markdown, the rest reads styled.
 - Tables with Tab navigation, task checkboxes, GitHub callouts, KaTeX math and Mermaid diagrams in export and print.

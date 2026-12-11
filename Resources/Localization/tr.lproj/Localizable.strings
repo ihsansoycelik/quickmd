@@ -110,6 +110,7 @@
 "Typewriter Scrolling" = "Daktilo Kaydırma";
 "Focus Mode" = "Odak Modu";
 "Go to Heading…" = "Başlığa Git…";
+"Changes Since Open" = "Açılıştan Beri Değişiklikler";
 "Style Large File" = "Büyük Dosyayı Biçimlendir";
 "Word Count" = "Kelime Sayısı";
 "Plain text · large file" = "Düz metin · büyük dosya";
@@ -174,6 +175,13 @@
 "Default app" = "Varsayılan uygulama";
 "Open documents in tabs" = "Belgeleri sekmelerde aç";
 "Watch agents write live" = "Ajanların yazışını canlı izle";
+"Highlight external changes" = "Dış değişiklikleri vurgula";
+"Glows the paragraphs an agent just wrote for a couple of seconds." = "Bir ajanın yeni yazdığı paragrafları birkaç saniye parlatır.";
+"No changes since this note was opened." = "Bu not açıldığından beri değişiklik yok.";
+"Copy Diff" = "Diff’i Kopyala";
+"Properties" = "Özellikler";
+"Show in note" = "Notta göster";
+"%d more…" = "%d tane daha…";
 "Make Default for .md" = ".md için Varsayılan Yap";
 "%d pt" = "%d pt";
 

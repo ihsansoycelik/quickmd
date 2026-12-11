@@ -40,9 +40,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         if CommandLine.arguments.contains("--make-default") {
             makeDefault(nil)
         }
+        openCLIFilesIfNeeded()
         #endif
         offerWelcomeIfNeeded()
     }
+
+    #if !APPSTORE
+    /// `QuickMD note.md` / `QuickMD --wait note.md`: open paths from argv.
+    private func openCLIFilesIfNeeded() {
+        guard !LaunchArgs.files.isEmpty else { return }
+        for url in LaunchArgs.files {
+            NSDocumentController.shared.openDocument(withContentsOf: url, display: true) { document, _, error in
+                if let error {
+                    NSApp.presentError(error)
+                    return
+                }
+                if let markdown = document as? MarkdownDocument {
+                    WaitMode.track(markdown)
+                }
+            }
+        }
+    }
+    #endif
 
     /// First launch: one quiet offer to become the default .md app, then
     /// leave the writing surface alone. Matches the roadmap's welcome step
@@ -88,7 +107,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 
     func applicationSupportsSecureRestorableState(_ app: NSApplication) -> Bool { true }
 
-    func applicationShouldOpenUntitledFile(_ sender: NSApplication) -> Bool { true }
+    func applicationShouldOpenUntitledFile(_ sender: NSApplication) -> Bool {
+        #if !APPSTORE
+        // CLI / $EDITOR launches open the given file(s) instead of a blank.
+        if LaunchArgs.opensFromCLI { return false }
+        #endif
+        return true
+    }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         // Clicking the Dock icon after minimizing should bring the note
