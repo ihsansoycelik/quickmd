@@ -105,14 +105,8 @@ enum Starter: String, CaseIterable {
 
             """
         case .dailyLog:
-            return """
-            # \(today)
-
-            -
-            -
-            -
-
-            """
+            // Explicit "- " so editors that trim trailing whitespace cannot turn these into bare dashes.
+            return "# \(today)\n\n- \n- \n- \n"
         case .journal:
             return """
             # \(today)

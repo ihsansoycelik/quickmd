@@ -179,8 +179,11 @@ final class EditorViewController: NSViewController, NSTextViewDelegate, NSTextSt
         let fields = FrontMatter.fields(in: currentText)
         let show = !fields.isEmpty && !showsEmptyStarter
         frontMatterBanner.isHidden = !show
-        scrollTopToBanner?.isActive = show
-        scrollTopToSafe?.isActive = !show
+        // The constraints only make sense while the scroll view is still under the banner's parent.
+        if scrollView.superview != nil, scrollView.superview === frontMatterBanner.superview {
+            scrollTopToBanner?.isActive = show
+            scrollTopToSafe?.isActive = !show
+        }
         if show {
             frontMatterBanner.show(fields: fields, theme: Settings.theme)
         }
