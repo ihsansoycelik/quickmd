@@ -11,7 +11,7 @@
 #   SIGN_IDENTITY           e.g. "Apple Distribution: Your Name (TEAMID)"
 #   INSTALLER_IDENTITY      e.g. "3rd Party Mac Developer Installer: Your Name (TEAMID)"
 #   PROVISIONING_PROFILE    path to the Mac App Store provisioning profile for BUNDLE_ID
-# Optional: BUNDLE_ID (default com.ursula.quickmd).
+# Optional: BUNDLE_ID (default com.ihsansoycelik.quickmd).
 #
 # The version comes from Packaging/version. --appstore needs a clean working
 # tree, then bumps BUILD_NUMBER there and commits it, so every upload is new.
@@ -20,7 +20,7 @@ set -euo pipefail
 
 MODE="${1:-}"
 NAME="QuickMD"
-BUNDLE_ID="${BUNDLE_ID:-com.ursula.quickmd}"
+BUNDLE_ID="${BUNDLE_ID:-com.ihsansoycelik.quickmd}"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 VERSION_FILE="$ROOT/Packaging/version"
 # shellcheck source=../Packaging/version

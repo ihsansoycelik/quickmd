@@ -121,7 +121,7 @@ final class EditorViewController: NSViewController, NSTextViewDelegate, NSTextSt
 
     // MARK: Text
 
-    func load(_ text: String) {
+    func load(_ text: String, preferVisibleAt: Int? = nil) {
         finishPlayback()
         imageCache.removeAll()  // a reload may come with new pictures
         guard text != textView.string else {
@@ -132,7 +132,7 @@ final class EditorViewController: NSViewController, NSTextViewDelegate, NSTextSt
         let selection = textView.selectedRange()
         textView.string = text
         pendingEdit = nil
-        restyleForDisplay()
+        restyleForDisplay(preferVisibleAt: preferVisibleAt)
         let length = (text as NSString).length
         textView.setSelectedRange(NSRange(location: min(selection.location, length), length: 0))
         textView.undoManager?.removeAllActions()
@@ -539,37 +539,55 @@ final class EditorViewController: NSViewController, NSTextViewDelegate, NSTextSt
     private static let chunkSize = 80_000
     /// Past this (UTF-16 units ≈ a 5 MB file), the note keeps its source
     /// look: markdown styling a note that big costs more than it gives.
-    private static let plainTextLimit = 2_500_000
+    static let plainTextLimit = 2_500_000
     /// Where chunk styling has reached; `length` when fully styled.
     private var styledUpTo = 0
     private var chunkWork: DispatchWorkItem?
     /// The note is past the plain-text limit: no markdown styling.
-    private var isPlainText = false
+    private(set) var isUsingPlainText = false
+    /// View › Style Large File: style anyway past `plainTextLimit`.
+    var forceMarkdownStyle = false
 
     /// Styles the note for display: small notes at once, big ones in
     /// chunks that keep the opening screen quick, huge ones as plain text.
-    func restyleForDisplay() {
+    /// Progressive mode extends the first chunk through the visible range
+    /// (or `preferVisibleAt` when restoring a saved scroll) so what you
+    /// see is styled before the rest of a long note fills in.
+    func restyleForDisplay(preferVisibleAt: Int? = nil) {
         chunkWork?.cancel()
         chunkWork = nil
         guard let storage = textView.textStorage else { return }
-        let length = (storage.string as NSString).length
-        guard length <= Self.plainTextLimit else {
-            isPlainText = true
+        let ns = storage.string as NSString
+        let length = ns.length
+        if !forceMarkdownStyle, length > Self.plainTextLimit {
+            isUsingPlainText = true
             styledUpTo = length
             applyPlainTextLook(storage)
             applyFocusDim()
+            onStatsNeedUpdate?()
             return
         }
-        isPlainText = false
+        isUsingPlainText = false
         guard length > Self.progressiveLimit else {
             styledUpTo = length
             restyle()
+            onStatsNeedUpdate?()
             return
         }
+        // Cover the viewport in the first chunk (line-aligned), then walk
+        // the rest. `preferVisibleAt` is the saved top when reopening.
         styledUpTo = 0
+        let visibleStart = preferVisibleAt ?? position.top
+        if visibleStart > 0, visibleStart < length {
+            let targetEnd = min(visibleStart + Self.chunkSize, length)
+            let firstEnd = NSMaxRange(ns.lineRange(for: NSRange(location: max(0, targetEnd - 1), length: 0)))
+            restyle(chunk: NSRange(location: 0, length: firstEnd))
+            styledUpTo = firstEnd
+        }
         styleNextChunk()
         scheduleChunk()
         applyFocusDim()
+        onStatsNeedUpdate?()
     }
 
     /// One chunk of a progressive restyle, ending on a blank line where

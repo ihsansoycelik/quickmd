@@ -13,6 +13,9 @@ final class MarkdownDocument: NSDocument {
     weak var editor: EditorViewController?
     /// Set while reloading a change another app wrote, so it plays in live.
     private var reloadingLive = false
+    /// True while the dirty-vs-disk sheet is up, so a storm of change
+    /// notifications doesn't open a second alert.
+    private var offeringConflict = false
 
     override class var autosavesInPlace: Bool { true }
 
@@ -76,19 +79,57 @@ final class MarkdownDocument: NSDocument {
     /// report, a sync) reloads quietly when there's nothing unsaved
     /// here to lose. With live writing on, the change types itself in
     /// and the window comes forward, without taking the keyboard.
+    /// When the note is dirty, ask instead of silently ignoring the disk.
     override func presentedItemDidChange() {
         super.presentedItemDidChange()
         DispatchQueue.main.async { [weak self] in
-            guard let self, !self.isDocumentEdited, let url = self.fileURL,
+            guard let self, let url = self.fileURL,
                   let modified = (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?
                     .contentModificationDate,
                   let known = self.fileModificationDate, modified > known else { return }
-            self.reloadingLive = Settings.liveWriting && self.editor != nil
-            defer { self.reloadingLive = false }
-            try? self.revert(toContentsOf: url, ofType: self.fileType ?? "net.daringfireball.markdown")
-            if self.reloadingLive, let window = self.windowControllers.first?.window {
-                window.tabGroup?.selectedWindow = window
-                window.orderFrontRegardless()
+            if self.isDocumentEdited {
+                self.offerDiskConflict(at: url, modified: modified)
+                return
+            }
+            self.reloadFromDisk(url)
+        }
+    }
+
+    private func reloadFromDisk(_ url: URL) {
+        reloadingLive = Settings.liveWriting && editor != nil
+        defer { reloadingLive = false }
+        do {
+            try revert(toContentsOf: url, ofType: fileType ?? "net.daringfireball.markdown")
+        } catch {
+            presentError(error)
+            return
+        }
+        if reloadingLive, let window = windowControllers.first?.window {
+            window.tabGroup?.selectedWindow = window
+            window.orderFrontRegardless()
+        }
+    }
+
+    private func offerDiskConflict(at url: URL, modified: Date) {
+        guard !offeringConflict, let window = windowControllers.first?.window else { return }
+        offeringConflict = true
+        // A dirty background tab must come forward so the sheet is visible.
+        window.tabGroup?.selectedWindow = window
+        window.orderFrontRegardless()
+        let alert = NSAlert()
+        alert.messageText = L("This note changed on disk")
+        alert.informativeText = L("Another app changed the file while you have unsaved edits. Keep your version, or reload and lose your edits.")
+        alert.addButton(withTitle: L("Keep Mine"))
+        alert.addButton(withTitle: L("Reload from Disk"))
+        alert.beginSheetModal(for: window) { [weak self] response in
+            guard let self else { return }
+            self.offeringConflict = false
+            if response == .alertSecondButtonReturn {
+                self.reloadFromDisk(url)
+            } else {
+                // Accept the newer mtime so we don't re-prompt until the
+                // next external write; the next Save still writes our text.
+                self.fileModificationDate = modified
             }
         }
     }

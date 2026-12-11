@@ -61,12 +61,13 @@ final class DocumentWindowController: NSWindowController, NSWindowDelegate, NSMe
         // written) plays in from empty, as if it were still being typed.
         if Settings.liveWriting, let written = document.fileModificationDate, -written.timeIntervalSinceNow < 3 {
             editor.play(document.text)
+        } else if let url = document.fileURL, let position = Positions.position(for: url) {
+            // Prefer the saved viewport for the first progressive chunk so a
+            // reopened long note styles what you see, not only the top.
+            editor.load(document.text, preferVisibleAt: position.top)
+            RunLoop.main.perform(inModes: [.common]) { [weak self] in MainActor.assumeIsolated { self?.editor.restore(position) } }
         } else {
             editor.load(document.text)
-            // Back where you left it, once the window has its size.
-            if let url = document.fileURL, let position = Positions.position(for: url) {
-                RunLoop.main.perform(inModes: [.common]) { [weak self] in MainActor.assumeIsolated { self?.editor.restore(position) } }
-            }
         }
         refreshEmptyStarter()
         applyTheme()
@@ -94,6 +95,10 @@ final class DocumentWindowController: NSWindowController, NSWindowDelegate, NSMe
 
     private func refreshSubtitle() {
         guard let window else { return }
+        if editor.isUsingPlainText {
+            window.subtitle = L("Plain text · large file")
+            return
+        }
         guard Settings.showWordCountInTitle else {
             window.subtitle = ""
             return
@@ -106,6 +111,13 @@ final class DocumentWindowController: NSWindowController, NSWindowDelegate, NSMe
         let counts = Self.counts(text)
         let minutes = max(1, Int((Double(counts.words) / 230).rounded(.up)))
         window.subtitle = String(format: L("%@ words · %@ min"), Self.number(counts.words), Self.number(minutes))
+    }
+
+    /// View › Style Large File: turn Markdown styling back on past the limit.
+    @objc func forceStyleLargeFile(_ sender: Any?) {
+        editor.forceMarkdownStyle.toggle()
+        editor.restyleForDisplay()
+        refreshSubtitle()
     }
 
     func windowWillClose(_ notification: Notification) { savePosition() }
@@ -169,7 +181,8 @@ final class DocumentWindowController: NSWindowController, NSWindowDelegate, NSMe
     private func renderedPage(assets: MarkdownHTML.Assets) -> String {
         MarkdownHTML.page(
             body: MarkdownHTML.render(editor.currentText),
-            title: documentTitle, theme: .light, fontSize: Settings.fontSize, baseURL: nil, assets: assets
+            title: documentTitle, theme: .light, fontSize: Settings.fontSize, baseURL: nil, assets: assets,
+            allowRemoteImages: Settings.allowRemoteImages
         )
     }
 
@@ -207,20 +220,67 @@ final class DocumentWindowController: NSWindowController, NSWindowDelegate, NSMe
     private func printRendered(to url: URL?) {
         guard let window else { return }
         let info = (markdownDocument?.printInfo ?? NSPrintInfo.shared).copy() as! NSPrintInfo
+        let saving = url != nil
         printer = RenderedPrinter(
             html: renderedPage(assets: .preview), baseURL: markdownDocument?.fileURL?.deletingLastPathComponent(),
             printInfo: info, saveTo: url, window: window
-        ) { [weak self] in self?.printer = nil }
+        ) { [weak self] outcome in
+            guard let self else { return }
+            self.printer = nil
+            if case .failed(let message) = outcome {
+                let alert = NSAlert()
+                alert.messageText = saving ? L("Couldn’t export PDF") : L("Couldn’t print")
+                alert.informativeText = message
+                alert.addButton(withTitle: L("OK"))
+                if let window = self.window { alert.beginSheetModal(for: window) } else { alert.runModal() }
+            }
+        }
     }
 
     @objc func copyAsHTML(_ sender: Any?) {
-        let range = editor.textView.selectedRange()
-        let source = range.length > 0 ? (editor.currentText as NSString).substring(with: range) : editor.currentText
-        let html = MarkdownHTML.render(source)
+        let html = Self.htmlFragment(for: editor)
         let pasteboard = NSPasteboard.general
         pasteboard.clearContents()
         pasteboard.setString(html, forType: .html)
         pasteboard.setString(html, forType: .string)
+    }
+
+    /// Edit › Copy as Rich Text: styled paste for Mail, Pages and Notes.
+    @objc func copyAsRichText(_ sender: Any?) {
+        let source = Self.selectedSource(for: editor)
+        let html = MarkdownHTML.render(source)
+        let pasteboard = NSPasteboard.general
+        pasteboard.clearContents()
+        if let rich = Self.attributed(fromHTML: html) {
+            pasteboard.writeObjects([rich])
+            pasteboard.setString(rich.string, forType: .string)
+        } else {
+            // Plain-text apps must get Markdown source, not HTML tags.
+            pasteboard.setString(source, forType: .string)
+        }
+        pasteboard.setString(html, forType: .html)
+    }
+
+    /// Selected Markdown, or the whole note when nothing is selected.
+    static func selectedSource(for editor: EditorViewController) -> String {
+        let range = editor.textView.selectedRange()
+        return range.length > 0 ? (editor.currentText as NSString).substring(with: range) : editor.currentText
+    }
+
+    /// Body HTML for the selection, or the whole note.
+    static func htmlFragment(for editor: EditorViewController) -> String {
+        MarkdownHTML.render(selectedSource(for: editor))
+    }
+
+    /// HTML fragment → attributed string for the pasteboard (and tests).
+    static func attributed(fromHTML html: String) -> NSAttributedString? {
+        let wrapped = "<!DOCTYPE html><meta charset=\"utf-8\"><body>\(html)</body>"
+        guard let data = wrapped.data(using: .utf8) else { return nil }
+        return try? NSAttributedString(
+            data: data,
+            options: [.documentType: NSAttributedString.DocumentType.html, .characterEncoding: String.Encoding.utf8.rawValue],
+            documentAttributes: nil
+        )
     }
 
     /// View › Word Count: counts on request, in a sheet, never a bar.
@@ -273,11 +333,21 @@ final class DocumentWindowController: NSWindowController, NSWindowDelegate, NSMe
             menuItem.state = Settings.typewriterScrolling ? .on : .off
         case #selector(toggleFocusMode(_:)):
             menuItem.state = Settings.focusMode ? .on : .off
+        case #selector(forceStyleLargeFile(_:)):
+            menuItem.state = editor.forceMarkdownStyle ? .on : .off
+            menuItem.isHidden = !editor.isUsingPlainText && !editor.forceMarkdownStyle
+            return editor.isUsingPlainText || editor.forceMarkdownStyle
         default:
             break
         }
         return true
     }
+}
+
+/// Result of a print or PDF export attempt.
+enum RenderedPrintOutcome {
+    case succeeded
+    case failed(String)
 }
 
 /// Prints, or saves as PDF, a rendered page: loads it in a web view off
@@ -288,9 +358,13 @@ final class RenderedPrinter: NSObject, WKNavigationDelegate {
     private let printInfo: NSPrintInfo
     private let saveTo: URL?
     private weak var window: NSWindow?
-    private let done: () -> Void
+    private let done: (RenderedPrintOutcome) -> Void
+    private var outcome: RenderedPrintOutcome = .succeeded
 
-    init(html: String, baseURL: URL?, printInfo: NSPrintInfo, saveTo: URL?, window: NSWindow, done: @escaping () -> Void) {
+    init(
+        html: String, baseURL: URL?, printInfo: NSPrintInfo, saveTo: URL?, window: NSWindow,
+        done: @escaping (RenderedPrintOutcome) -> Void
+    ) {
         let config = WKWebViewConfiguration()
         config.setURLSchemeHandler(PreviewScheme(), forURLScheme: PreviewScheme.scheme)
         // Letter-ish width so the page lays out at print measure.
@@ -305,6 +379,7 @@ final class RenderedPrinter: NSObject, WKNavigationDelegate {
         // If WebKit never answers, give up so Print and Export stay usable.
         DispatchQueue.main.asyncAfter(deadline: .now() + 15) { [weak self] in
             guard let self, !self.started else { return }
+            self.outcome = .failed(L("The page took too long to prepare."))
             self.finish()
         }
     }
@@ -321,16 +396,28 @@ final class RenderedPrinter: NSObject, WKNavigationDelegate {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in self?.run() }
     }
 
-    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) { finish() }
+    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+        outcome = .failed(error.localizedDescription)
+        finish()
+    }
 
-    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) { finish() }
+    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+        outcome = .failed(error.localizedDescription)
+        finish()
+    }
 
-    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { finish() }
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        outcome = .failed(L("The page stopped loading."))
+        finish()
+    }
 
     private func run() {
         guard !started else { return }
         started = true
-        guard let window else { return finish() }
+        guard let window else {
+            outcome = .failed(L("The window closed before printing finished."))
+            return finish()
+        }
         printInfo.topMargin = 54
         printInfo.bottomMargin = 54
         printInfo.leftMargin = 54
@@ -351,6 +438,7 @@ final class RenderedPrinter: NSObject, WKNavigationDelegate {
     }
 
     @objc private func printDidRun(_ operation: NSPrintOperation, success: Bool, contextInfo: UnsafeMutableRawPointer?) {
+        if !success { outcome = .failed(L("Printing was cancelled or failed.")) }
         finish()
     }
 
@@ -359,6 +447,6 @@ final class RenderedPrinter: NSObject, WKNavigationDelegate {
     private func finish() {
         guard !finished else { return }
         finished = true
-        done()
+        done(outcome)
     }
 }
