@@ -52,6 +52,13 @@ enum Settings {
         set { defaults.set(newValue, forKey: "LiveWriting"); changed() }
     }
 
+    /// Soft glow on text an agent just wrote. Off keeps the live reload
+    /// without the highlight (plan: “Ayar ile kapatılır”).
+    static var highlightExternalChanges: Bool {
+        get { defaults.object(forKey: "HighlightExternalChanges") as? Bool ?? true }
+        set { defaults.set(newValue, forKey: "HighlightExternalChanges"); changed() }
+    }
+
     /// What File › New starts with.
     static var newDocumentStarter: Starter {
         get { Starter(rawValue: defaults.string(forKey: "NewDocumentStarter") ?? "") ?? .blank }

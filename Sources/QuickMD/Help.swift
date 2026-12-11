@@ -53,7 +53,7 @@ enum Help {
 
     ## Watching an agent write
 
-    With Settings › Watch agents write live on, a change another app or an agent writes into an open note types itself in, and the new part glows for a moment. With Reduce Motion on, the change appears at once.
+    With Settings › Watch agents write live on, a change another app or an agent writes into an open note types itself in, and the new part glows for a moment (Settings › Highlight external changes turns the glow off). With Reduce Motion on, the change appears at once. View › Changes Since Open (⌥⌘D) shows a diff against the text from when you opened the note. From a shell, `QuickMD file.md` opens a note; `QuickMD --wait file.md` stays open until you close it (for `$EDITOR`).
 
     ## VoiceOver and keyboard
 
@@ -109,7 +109,7 @@ enum Help {
 
     ## Bir ajanın yazışını izlemek
 
-    Ayarlar › Ajanların yazışını canlı izle açıkken, başka bir uygulamanın ya da bir ajanın açık nota yazdığı değişiklik kendini yazar ve yeni kısım bir an parlar. Hareketi Azalt açıkken değişiklik hemen görünür.
+    Ayarlar › Ajanların yazışını canlı izle açıkken, başka bir uygulamanın ya da bir ajanın açık nota yazdığı değişiklik kendini yazar ve yeni kısım bir an parlar (Ayarlar › Dış değişiklikleri vurgula parıltıyı kapatır). Hareketi Azalt açıkken değişiklik hemen görünür. Görüntü › Açılıştan Beri Değişiklikler (⌥⌘D) notu açtığınız metne göre bir diff gösterir. Kabuktan `QuickMD file.md` not açar; `QuickMD --wait file.md` kapatana kadar açık kalır (`$EDITOR` için).
 
     ## VoiceOver ve klavye
 

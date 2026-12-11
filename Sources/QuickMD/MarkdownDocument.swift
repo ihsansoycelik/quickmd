@@ -11,6 +11,9 @@ final class MarkdownDocument: NSDocument {
     /// writing it back the same way. The editor works in `\n` only.
     private var format = TextFile(text: "")
     weak var editor: EditorViewController?
+    /// Snapshot of the note when this window first showed it — basis for
+    /// View › Changes Since Open. External reloads don't rewrite it.
+    private(set) var textAtOpen: String?
     /// Set while reloading a change another app wrote, so it plays in live.
     private var reloadingLive = false
     /// True while the dirty-vs-disk sheet is up, so a storm of change
@@ -72,7 +75,15 @@ final class MarkdownDocument: NSDocument {
         format = try TextFile.decode(data)
         text = format.text
         format.text = ""  // one copy of a big note is enough
+        if textAtOpen == nil { textAtOpen = text }
         if reloadingLive { editor?.play(text) } else { editor?.load(text) }
+    }
+
+    /// Captures the baseline once the editor is attached (untitled notes
+    /// never go through `read`).
+    func captureOpenBaselineIfNeeded() {
+        guard textAtOpen == nil else { return }
+        textAtOpen = currentText
     }
 
     /// A file changed on disk by another app (an agent writing a

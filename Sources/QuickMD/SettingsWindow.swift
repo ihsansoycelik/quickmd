@@ -56,6 +56,7 @@ private final class SettingsViewController: NSViewController {
     )
     private lazy var tabs = NSButton(checkboxWithTitle: L("Open documents in tabs"), target: self, action: #selector(toggleTabs(_:)))
     private lazy var live = NSButton(checkboxWithTitle: L("Watch agents write live"), target: self, action: #selector(toggleLive(_:)))
+    private lazy var highlight = NSButton(checkboxWithTitle: L("Highlight external changes"), target: self, action: #selector(toggleHighlight(_:)))
     private lazy var typewriter = NSButton(checkboxWithTitle: L("Typewriter scrolling"), target: self, action: #selector(toggleTypewriter(_:)))
     private lazy var focus = NSButton(checkboxWithTitle: L("Focus mode"), target: self, action: #selector(toggleFocus(_:)))
     private lazy var wordCount = NSButton(checkboxWithTitle: L("Show word count in title"), target: self, action: #selector(toggleWordCount(_:)))
@@ -112,6 +113,7 @@ private final class SettingsViewController: NSViewController {
         section(L("Files"), [
             toggle(tabs, L("Opening another note adds a tab instead of a new window.")),
             toggle(live, L("When an agent writes an open note, the change types itself in.")),
+            toggle(highlight, L("Glows the paragraphs an agent just wrote for a couple of seconds.")),
             toggle(remoteImages, L("Lets HTML, PDF export and Print load https images. Off by default so notes can’t track you.")),
             labeled(L("Default app"), defaultApp),
         ])
@@ -172,6 +174,7 @@ private final class SettingsViewController: NSViewController {
         theme.selectedSegment = ThemePreference.allCases.firstIndex(of: Settings.themePreference) ?? 0
         tabs.state = Settings.opensInTabs ? .on : .off
         live.state = Settings.liveWriting ? .on : .off
+        highlight.state = Settings.highlightExternalChanges ? .on : .off
         typewriter.state = Settings.typewriterScrolling ? .on : .off
         focus.state = Settings.focusMode ? .on : .off
         wordCount.state = Settings.showWordCountInTitle ? .on : .off
@@ -191,6 +194,7 @@ private final class SettingsViewController: NSViewController {
     }
     @objc private func toggleTabs(_ sender: NSButton) { Settings.opensInTabs = sender.state == .on }
     @objc private func toggleLive(_ sender: NSButton) { Settings.liveWriting = sender.state == .on }
+    @objc private func toggleHighlight(_ sender: NSButton) { Settings.highlightExternalChanges = sender.state == .on }
     @objc private func toggleTypewriter(_ sender: NSButton) { Settings.typewriterScrolling = sender.state == .on }
     @objc private func toggleFocus(_ sender: NSButton) { Settings.focusMode = sender.state == .on }
     @objc private func toggleWordCount(_ sender: NSButton) { Settings.showWordCountInTitle = sender.state == .on }

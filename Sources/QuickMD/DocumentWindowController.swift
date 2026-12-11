@@ -69,6 +69,7 @@ final class DocumentWindowController: NSWindowController, NSWindowDelegate, NSMe
         } else {
             editor.load(document.text)
         }
+        document.captureOpenBaselineIfNeeded()
         refreshEmptyStarter()
         applyTheme()
         refreshSubtitle()
@@ -120,7 +121,39 @@ final class DocumentWindowController: NSWindowController, NSWindowDelegate, NSMe
         refreshSubtitle()
     }
 
-    func windowWillClose(_ notification: Notification) { savePosition() }
+    func windowWillClose(_ notification: Notification) {
+        savePosition()
+        WaitMode.documentWillClose(markdownDocument)
+    }
+
+    /// View › Changes Since Open (⌥⌘D): unified diff against the text
+    /// captured when this window first showed the note.
+    @objc func showChangesSinceOpen(_ sender: Any?) {
+        guard let window, let document = markdownDocument else { return }
+        let baseline = document.textAtOpen ?? ""
+        let current = editor.currentText
+        let body: String
+        if !TextDiff.differs(baseline, current) {
+            body = L("No changes since this note was opened.")
+        } else {
+            body = TextDiff.unified(from: baseline, to: current)
+        }
+        let alert = NSAlert()
+        alert.messageText = L("Changes Since Open")
+        alert.informativeText = body.count > 8_000
+            ? String(body.prefix(8_000)) + "\n…"
+            : body
+        alert.addButton(withTitle: L("OK"))
+        if TextDiff.differs(baseline, current) {
+            alert.addButton(withTitle: L("Copy Diff"))
+        }
+        alert.beginSheetModal(for: window) { response in
+            if response == .alertSecondButtonReturn {
+                NSPasteboard.general.clearContents()
+                NSPasteboard.general.setString(body, forType: .string)
+            }
+        }
+    }
 
     private func schedulePositionSave() {
         positionSave?.invalidate()
@@ -337,10 +370,30 @@ final class DocumentWindowController: NSWindowController, NSWindowDelegate, NSMe
             menuItem.state = editor.forceMarkdownStyle ? .on : .off
             menuItem.isHidden = !editor.isUsingPlainText && !editor.forceMarkdownStyle
             return editor.isUsingPlainText || editor.forceMarkdownStyle
+        case #selector(showChangesSinceOpen(_:)):
+            return true
         default:
             break
         }
         return true
+    }
+}
+
+/// Tracks documents opened with `--wait` so the process can exit like `$EDITOR`.
+enum WaitMode {
+    private static var pending = Set<ObjectIdentifier>()
+
+    static func track(_ document: MarkdownDocument) {
+        guard LaunchArgs.waitForClose else { return }
+        pending.insert(ObjectIdentifier(document))
+    }
+
+    static func documentWillClose(_ document: MarkdownDocument?) {
+        guard LaunchArgs.waitForClose, let document else { return }
+        pending.remove(ObjectIdentifier(document))
+        if pending.isEmpty, LaunchArgs.opensFromCLI {
+            NSApp.terminate(nil)
+        }
     }
 }
 
