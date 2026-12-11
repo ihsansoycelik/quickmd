@@ -53,12 +53,12 @@ enum Help {
 
     ## Watching an agent write
 
-    With Settings › Watch agents write live on, a change another app or an agent writes into an open note types itself in, and the new part glows for a moment (Settings › Highlight external changes turns the glow off). With Reduce Motion on, the change appears at once. View › Changes Since Open (⌥⌘D) shows a diff against the text from when you opened the note. From a shell, `QuickMD file.md` opens a note; `QuickMD --wait file.md` stays open until you close it (for `$EDITOR`).
+    With Settings › Watch agents write live on, a change another app or an agent writes into an open note types itself in, and the new part glows for a moment (Settings › Highlight external changes turns the glow off). With Reduce Motion on, the change appears at once. VoiceOver announces “Note updated from disk” when the change finishes. View › Changes Since Open (⌥⌘D) shows a diff against the text from when you opened the note. From a shell, `QuickMD file.md` opens a note; `QuickMD --wait file.md` stays open until you close it (for `$EDITOR`).
 
     ## VoiceOver and keyboard
 
     - VoiceOver reads task boxes as checkboxes (VO-Space ticks them), tables by size and cells, and pictures by their alt text.
-    - Format › Mark Task Done (⌘Return) ticks the tasks in the selection without the mouse.
+    - Format › Mark Task Done (⌘Return) ticks the tasks in the selection without the mouse. Rebind it in System Settings › Keyboard › Keyboard Shortcuts › App Shortcuts (app: QuickMD, menu title: Mark Task Done).
 
     ## Problems
 
@@ -114,7 +114,7 @@ enum Help {
     ## VoiceOver ve klavye
 
     - VoiceOver görev kutularını onay kutusu olarak okur (VO-Boşluk işaretler), tabloları boyut ve hücreleriyle, görselleri alt metinleriyle okur.
-    - Biçim › Görevi Tamamla (⌘Return) seçimdeki görevleri faresiz işaretler.
+    - Biçim › Görevi Tamamla (⌘Return) seçimdeki görevleri faresiz işaretler. Sistem Ayarları › Klavye › Klavye Kısayolları › Uygulama Kısayolları’ndan yeniden bağlayabilirsiniz (uygulama: QuickMD, menü: Görevi Tamamla).
 
     ## Sorunlar
 

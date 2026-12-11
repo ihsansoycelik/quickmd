@@ -97,6 +97,22 @@ struct AgentEraUITests {
         document.captureOpenBaselineIfNeeded()
         #expect(document.textAtOpen == "opened\n")
     }
+
+    @Test func whatsNewTracksSeenVersion() {
+        let defaults = UserDefaults.standard
+        let key = "LastSeenWhatsNewVersion"
+        let previous = defaults.string(forKey: key)
+        defaults.removeObject(forKey: key)
+        #expect(WhatsNew.shouldOffer)
+        WhatsNew.markSeen()
+        #expect(!WhatsNew.shouldOffer)
+        #expect(defaults.string(forKey: key) == WhatsNew.marketingVersion)
+        if let previous {
+            defaults.set(previous, forKey: key)
+        } else {
+            defaults.removeObject(forKey: key)
+        }
+    }
 }
 
 /// Keystroke restyle budget on a mid-size note with a fence index.

@@ -42,7 +42,20 @@ export NOTARYTOOL_PROFILE="quickmd-notary"
 
 `release.sh` then codesigns with the runtime option, submits the zip, staples the app, and re-zips. Notarization must be set for that run before the tag is created; an already-published ad-hoc version needs a new version number (or delete the tag and GitHub release first).
 
-After a notarized release, update `Packaging/homebrew/Casks/quickmd.rb` with the version and SHA-256 from the script output and submit it to Homebrew Cask (`brew bump-cask-pr` or a PR).
+After a release, update `Packaging/homebrew/Casks/quickmd.rb` with the version and SHA-256 from the script output. See [`Packaging/homebrew/README.md`](Packaging/homebrew/README.md) for a personal tap (works before notarization) and later `homebrew/cask` submission.
+
+Credit external contributors by name in the GitHub release notes for that tag.
+
+## Sparkle (later)
+
+Auto-update needs an EdDSA key **on the build Mac**, not in git:
+
+```sh
+# once, keep the private key offline
+./bin/generate_keys   # from Sparkle’s tools after you add the dependency
+```
+
+Plan when wiring it: SPM dependency on Sparkle, `SUFeedURL` / public key in `Info.plist`, and an `appcast.xml` attached to GitHub Releases. Skip until monthly releases are routine.
 
 ## Mac App Store
 
@@ -51,5 +64,7 @@ The App Store build is separate: `./scripts/build-app.sh --appstore` (see the RE
 ## Repository settings
 
 - Issues and private vulnerability reporting are on. Security and conduct reports arrive under Security › Advisories.
+- Enable **Discussions** in Settings › General (ideas there; Issues for bugs). The integration token cannot flip that switch.
 - The `docs/` folder is served by GitHub Pages at https://ihsansoycelik.github.io/quickmd/ (the app's Help menu links to its support and privacy pages).
-- Labels used for triage: `bug`, `enhancement`, `good first issue`, `help wanted`, `translation`, `question`.
+- Labels used for triage: `bug`, `enhancement`, `good first issue`, `help wanted`, `translation`, `question`, `accessibility`, `documentation`.
+- Outreach copy lives in [`docs/outreach.md`](docs/outreach.md); awesome-list blurb in [`docs/listings.md`](docs/listings.md).

@@ -70,11 +70,14 @@ struct WritingExperienceTests {
     }
 
     @Test func starterPicksHaveSymbolsAndText() {
-        for starter in [Starter.note, .todo, .meeting, .journal] {
+        for starter in [Starter.note, .todo, .meeting, .dailyLog, .journal] {
             #expect(!starter.displayName.isEmpty)
             #expect(!starter.symbol.isEmpty)
             #expect(!starter.text.isEmpty)
         }
         #expect(Starter.blank.text.isEmpty)
+        let log = Starter.dailyLog.text
+        #expect(log.hasPrefix("# "))
+        #expect(log.contains("\n- \n"))
     }
 }

@@ -16,6 +16,7 @@ enum MainMenu {
         let help = NSMenu(title: "Help")
         help.addItem(item("QuickMD Help", #selector(QuickMDDocumentController.showHelp(_:)), "?",
                           target: NSDocumentController.shared))
+        help.addItem(item("What’s New", #selector(AppDelegate.showWhatsNew(_:)), target: app))
         help.addItem(item("Report an Issue…", #selector(AppDelegate.reportIssue(_:)), target: app))
         main.addItem(submenu(help))
         NSApp.helpMenu = help

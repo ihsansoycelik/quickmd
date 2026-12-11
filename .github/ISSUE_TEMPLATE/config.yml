@@ -1,5 +1,8 @@
 blank_issues_enabled: false
 contact_links:
+  - name: Ideas and questions
+    url: https://github.com/ihsansoycelik/quickmd/discussions
+    about: Feature ideas and open-ended questions (enable Discussions in repo settings if this 404s).
   - name: Security problem
     url: https://github.com/ihsansoycelik/quickmd/security/advisories/new
     about: Report vulnerabilities privately, not in a public issue.
