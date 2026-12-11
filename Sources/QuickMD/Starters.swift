@@ -3,7 +3,7 @@ import AppKit
 /// Ready-made documents for File › New from Template. Dates are
 /// filled in when the document is made.
 enum Starter: String, CaseIterable {
-    case blank, note, meeting, todo, journal, weekly, project, readme, blog, decision
+    case blank, note, meeting, todo, dailyLog, journal, weekly, project, readme, blog, decision
 
     var displayName: String {
         switch self {
@@ -11,6 +11,7 @@ enum Starter: String, CaseIterable {
         case .note: return L("Note")
         case .meeting: return L("Meeting Notes")
         case .todo: return L("To-Do List")
+        case .dailyLog: return L("Daily Log")
         case .journal: return L("Daily Journal")
         case .weekly: return L("Weekly Review")
         case .project: return L("Project Plan")
@@ -27,6 +28,7 @@ enum Starter: String, CaseIterable {
         case .note: return "note.text"
         case .meeting: return "person.2"
         case .todo: return "checklist"
+        case .dailyLog: return "list.bullet.rectangle"
         case .journal: return "sun.max"
         case .weekly: return "calendar"
         case .project: return "flag"
@@ -100,6 +102,15 @@ enum Starter: String, CaseIterable {
             ## Done
 
             - [x] Make a list
+
+            """
+        case .dailyLog:
+            return """
+            # \(today)
+
+            -
+            -
+            -
 
             """
         case .journal:

@@ -318,6 +318,15 @@ final class EditorViewController: NSViewController, NSTextViewDelegate, NSTextSt
             styledUpTo = (textView.string as NSString).length
         }
         fadeGlow(NSRange(location: p.start, length: p.inserted.length))
+        // VoiceOver: sighted users get the glow; announce the same change.
+        NSAccessibility.post(
+            element: textView,
+            notification: .announcementRequested,
+            userInfo: [
+                .announcement: L("Note updated from disk"),
+                .priority: NSAccessibilityPriorityLevel.medium.rawValue,
+            ]
+        )
     }
 
     private func glowColor(_ strength: CGFloat) -> NSColor {

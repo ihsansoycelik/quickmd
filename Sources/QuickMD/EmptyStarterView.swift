@@ -13,7 +13,7 @@ final class EmptyStarterView: NSView {
 
     /// Templates offered on a blank page. Keep the set short so the page
     /// stays a writing surface, not a dashboard.
-    private static let picks: [Starter] = [.note, .todo, .meeting, .journal]
+    private static let picks: [Starter] = [.note, .todo, .meeting, .dailyLog]
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)

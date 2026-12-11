@@ -11,6 +11,7 @@ enum LegacyDefaults {
     /// Keys QuickMD owns in UserDefaults. System / unrelated keys are skipped.
     static let keys = [
         "TextSize", "Theme", "OpensInTabs", "LiveWriting", "HighlightExternalChanges", "NewDocumentStarter",
+        "LastSeenWhatsNewVersion",
         "TypewriterScrolling", "FocusMode", "ShowWordCountInTitle", "HasCompletedWelcome",
         "AllowRemoteImages", "FolderBookmarks", "NotePositions",
     ]

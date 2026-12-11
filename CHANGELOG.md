@@ -6,6 +6,10 @@ Notable changes to QuickMD. The format follows [Keep a Changelog](https://keepac
 
 ### Added
 
+- Help › What’s New: quiet sheet once per marketing version after an update.
+- Empty-note **Daily Log** starter; VoiceOver announcement when live agent writing finishes.
+- Community path: expanded CONTRIBUTING (SPM / no Xcode project), Homebrew tap notes, outreach and listing drafts under `docs/`.
+- Help documents System Settings › App Shortcuts for rebinding Mark Task Done.
 - View › Changes Since Open (⌥⌘D): unified diff against the text from when the note was opened; Copy Diff on the sheet.
 - Settings › Highlight external changes (on by default) for the live-writing glow.
 - Front-matter properties strip above the note when a YAML block is present.

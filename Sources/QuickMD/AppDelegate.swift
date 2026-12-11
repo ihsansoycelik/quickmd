@@ -43,6 +43,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         openCLIFilesIfNeeded()
         #endif
         offerWelcomeIfNeeded()
+        // After the first-launch default-app offer, surface What’s New once
+        // per marketing version (skipped on brand-new installs that just saw welcome).
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+            guard Settings.hasCompletedWelcome else { return }
+            // First install: mark the current version seen so the sheet waits for an update.
+            if UserDefaults.standard.string(forKey: "LastSeenWhatsNewVersion") == nil {
+                WhatsNew.markSeen()
+                return
+            }
+            WhatsNew.present()
+        }
+    }
+
+    @objc func showWhatsNew(_ sender: Any?) {
+        WhatsNew.present(force: true)
     }
 
     #if !APPSTORE

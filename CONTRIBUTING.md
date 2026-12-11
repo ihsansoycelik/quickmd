@@ -6,17 +6,31 @@ Thanks for helping. Bug reports, fixes, translations, docs and small features ar
 
 - For a bug, open an issue with the bug report form. A small `.md` file that shows the problem helps most.
 - For a feature, open an issue first so we can agree it fits. QuickMD keeps one quiet view on purpose (no sidebar, toolbar or preview pane), so some ideas will be a no; asking first saves you work.
-- Issues labelled `good first issue` are small and well scoped. Comment on one to take it.
+- Issues labelled `good first issue` are small and well scoped. Comment on one to take it. Ideas and design talk belong in [Discussions](https://github.com/ihsansoycelik/quickmd/discussions) once that is enabled; keep Issues for bugs and concrete tasks.
 
-## Set up
+## Set up (no Xcode project)
 
-You need macOS 13+ and the Swift toolchain (`xcode-select --install` is enough).
+You need macOS 13+ and the Swift toolchain. **Xcode.app is optional** — the Command Line Tools are enough:
 
 ```sh
+xcode-select --install          # once
 git clone https://github.com/<you>/quickmd.git
 cd quickmd
-swift test
-./scripts/build-app.sh --install
+swift --version                 # Swift 6 / Xcode 16 toolchain
+swift test                      # all unit tests
+swift build -c release          # CLI binary under .build/
+./scripts/build-app.sh          # build/QuickMD.app (universal, ad-hoc signed)
+./scripts/build-app.sh --install  # also copy to /Applications and claim .md
+```
+
+There is no `.xcodeproj`. `Package.swift` is the source of truth. Open the folder in Xcode or another editor if you like; building stays SPM.
+
+Useful developer commands:
+
+```sh
+# HTML renderer dump (handy for renderer bugs)
+.build/release/QuickMD --render path/to/file.md
+.build/release/QuickMD --render path/to/file.md --page --dark
 ```
 
 ## Making a change
@@ -33,7 +47,14 @@ The rules the code follows are in [AGENTS.md](AGENTS.md). The most important one
 
 ## Translations
 
-The interface strings are in `Resources/Localization/<language>.lproj/`. English is the source language, so every key is its English text. To add a language, copy `tr.lproj` to a new folder named with the language code (for example `de.lproj`), replace the Turkish right-hand side of each line with your translation, and open a pull request.
+The interface strings are in `Resources/Localization/<language>.lproj/`. English is the source language, so every key is its English text. To add a language:
+
+1. Copy `tr.lproj` to a new folder named with the language code (`de.lproj`, `fr.lproj`, …).
+2. Replace the Turkish right-hand side of each line; keep the English keys.
+3. Add the language code to `CFBundleLocalizations` in `Packaging/Info.plist`.
+4. Build, then `open build/QuickMD.app --args -AppleLanguages "(de)"` (or `fr`, `es`, `ja`, …).
+
+Open one pull request per language. See issues labelled `translation`.
 
 ## Using AI tools
 

@@ -154,12 +154,16 @@
 "Bring All to Front" = "Tümünü Öne Getir";
 "Help" = "Yardım";
 "QuickMD Help" = "QuickMD Yardım";
+"What’s New" = "Yenilikler";
+"QuickMD %@ brings:" = "QuickMD %@ ile gelenler:";
 
 /* Templates */
 "Blank" = "Boş";
 "Meeting Notes" = "Toplantı Notları";
 "To-Do List" = "Yapılacaklar Listesi";
+"Daily Log" = "Günlük Kayıt";
 "Daily Journal" = "Günlük";
+"Note updated from disk" = "Not diskten güncellendi";
 "Weekly Review" = "Haftalık Değerlendirme";
 "Project Plan" = "Proje Planı";
 "README" = "README";
