@@ -4,6 +4,10 @@ Notable changes to QuickMD. The format follows [Keep a Changelog](https://keepac
 
 ## [Unreleased]
 
+### Added
+
+- German interface (Apple's macOS terms: Ablage, Sichern, Einsetzen). `LocalizationTests` now fails when a shipped translation misses a string or changes a placeholder.
+
 ## [0.9.0] - 2026-12-12
 
 ### Added

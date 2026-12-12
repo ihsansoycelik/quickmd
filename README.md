@@ -19,7 +19,7 @@ Cursor is writing the plan you are reading.
 - Math (`$…$`, `$$…$$`), Mermaid diagrams, GitHub callouts, highlighted code blocks
 - Export to HTML or PDF, print, copy as HTML / Rich Text (KaTeX and Mermaid bundled)
 - Autosave, versions, tabs, find and replace; CLI `QuickMD file.md` and `--wait`
-- English and Turkish
+- English, Turkish and German
 
 ## Install
 
