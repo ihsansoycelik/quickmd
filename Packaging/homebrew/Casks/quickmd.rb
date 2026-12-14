@@ -5,8 +5,8 @@
 #
 # Replace VERSION and the sha256 with the values printed by scripts/release.sh.
 cask "quickmd" do
-  version "1.0.0"
-  sha256 "REPLACE_WITH_SHA256_FROM_release_sh"
+  version "0.9.0"
+  sha256 "e77913e475d7a4d72551dc09480a0f37351ff70cdf0220be246335ddd552022b"
 
   url "https://github.com/ihsansoycelik/quickmd/releases/download/v#{version}/QuickMD-#{version}.zip"
   name "QuickMD"
