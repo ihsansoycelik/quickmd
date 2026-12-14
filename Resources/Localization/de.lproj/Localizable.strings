@@ -200,3 +200,27 @@
 "Note text" = "Notiztext";
 "Back to text" = "Zurück zum Text";
 "Copy code" = "Code kopieren";
+
+/* Editorial Look & Palettes */
+"Font" = "Schriftart";
+"Sans" = "Sans";
+"Serif" = "Serif";
+"Mono" = "Mono";
+"Palette" = "Palette";
+"Auto" = "Automatisch";
+"Paper" = "Papier";
+"Alabaster" = "Alabaster";
+"Sepia" = "Sepia";
+"Graphite" = "Graphit";
+"Obsidian Ink" = "Obsidian-Tinte";
+
+/* Vault & Minimal Obsidian */
+"Open Folder…" = "Ordner öffnen…";
+"Quick Open…" = "Schnell öffnen…";
+"Toggle Sidebar" = "Seitenleiste ein-/ausblenden";
+"All Notes" = "Alle Notizen";
+"Tasks" = "Aufgaben";
+"Untagged" = "Ohne Tags";
+"Tags" = "Tags";
+"Search notes" = "Notizen durchsuchen";
+"Backlinks" = "Rückverweise";

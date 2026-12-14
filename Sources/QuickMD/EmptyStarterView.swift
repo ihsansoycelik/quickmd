@@ -85,7 +85,7 @@ final class EmptyStarterView: NSView {
     }
 
     func apply(theme: Theme) {
-        let palette = Palette.for(theme)
+        let palette = Palette.for(theme, style: Settings.resolvedPaletteStyle)
         titleLabel.textColor = palette.strong
         hintLabel.textColor = palette.syntax
     }

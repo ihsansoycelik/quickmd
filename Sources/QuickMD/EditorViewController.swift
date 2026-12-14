@@ -688,7 +688,7 @@ final class EditorViewController: NSViewController, NSTextViewDelegate, NSTextSt
 
     /// The huge-note look: the body font and colour, nothing else.
     private func applyPlainTextLook(_ storage: NSTextStorage) {
-        let palette = Palette.for(Settings.theme)
+        let palette = Palette.for(Settings.theme, style: Settings.resolvedPaletteStyle)
         storage.setAttributes(
             [.font: textView.font ?? .systemFont(ofSize: Settings.fontSize), .foregroundColor: palette.text],
             range: NSRange(location: 0, length: (storage.string as NSString).length)
@@ -704,7 +704,8 @@ final class EditorViewController: NSViewController, NSTextViewDelegate, NSTextSt
         }
         MarkdownStyler.restyle(
             storage, size: Settings.fontSize, theme: Settings.theme,
-            edited: edited, chunk: chunk, fenceIndex: fenceIndex
+            edited: edited, chunk: chunk, fenceIndex: fenceIndex,
+            typography: Settings.typographyStyle, paletteStyle: Settings.resolvedPaletteStyle
         )
         applyFocusDim()
     }
@@ -774,10 +775,15 @@ final class EditorViewController: NSViewController, NSTextViewDelegate, NSTextSt
 
     private func applySettings() {
         let theme = Settings.theme
-        let palette = Palette.for(theme)
-        let font = MarkdownStyler.bodyFont(size: Settings.fontSize)
-        let styleChanged = appliedStyle?.size != Settings.fontSize || appliedStyle?.theme != theme
-        appliedStyle = (Settings.fontSize, theme)
+        let typography = Settings.typographyStyle
+        let paletteStyle = Settings.resolvedPaletteStyle
+        let palette = Palette.for(theme, style: paletteStyle)
+        let font = MarkdownStyler.bodyFont(size: Settings.fontSize, style: typography)
+        let styleChanged = appliedStyle?.size != Settings.fontSize
+            || appliedStyle?.theme != theme
+            || appliedStyle?.typography != typography
+            || appliedStyle?.paletteStyle != paletteStyle
+        appliedStyle = (Settings.fontSize, theme, typography, paletteStyle)
         view.appearance = NSAppearance(named: theme.appearanceName)
         refreshFrontMatterBanner()
         textView.insertionPointColor = palette.cursor
@@ -789,9 +795,9 @@ final class EditorViewController: NSViewController, NSTextViewDelegate, NSTextSt
             layoutManager.panelFillColor = palette.codeBackground
             layoutManager.checkboxColor = palette.text.withAlphaComponent(0.45)
             layoutManager.checkboxAccent = palette.cursor
-            layoutManager.chipColors = [palette.codeBackground, palette.highlight]
+            layoutManager.chipColors = [palette.codeBackground, palette.highlight, palette.tagBackground]
             layoutManager.calloutWash = theme == .dark ? 0.10 : 0.07
-            layoutManager.tableBodyFont = font
+            layoutManager.tableBodyFont = Design.monoFont(size: (Settings.fontSize * Design.codeScale).rounded())
         }
         textView.font = font
         updateEmptyStarter()
@@ -823,7 +829,7 @@ final class EditorViewController: NSViewController, NSTextViewDelegate, NSTextSt
     }
 
     /// Size and theme, the only settings that change the text's attributes.
-    private var appliedStyle: (size: CGFloat, theme: Theme)?
+    private var appliedStyle: (size: CGFloat, theme: Theme, typography: TypographyStyle, paletteStyle: PaletteStyle)?
     private var focusParagraph = NSRange(location: NSNotFound, length: 0)
 
     // MARK: Focus mode
@@ -902,7 +908,7 @@ final class EditorViewController: NSViewController, NSTextViewDelegate, NSTextSt
         let width = scrollView.contentView.bounds.width
         let height = scrollView.contentView.bounds.height
         let minimum: CGFloat = 32
-        let inset = max(minimum, ((width - Design.columnWidth(size: Settings.fontSize)) / 2).rounded(.down))
+        let inset = max(minimum, ((width - Design.columnWidth(size: Settings.fontSize, style: Settings.typographyStyle)) / 2).rounded(.down))
         let size = NSSize(width: inset, height: Design.verticalInset)
         if textView.textContainerInset != size { textView.textContainerInset = size }
         let bottom: CGFloat = Settings.typewriterScrolling ? max(0, (height * (1 - Design.typewriterAnchor)).rounded()) : 0

@@ -196,7 +196,7 @@ final class DocumentWindowController: NSWindowController, NSWindowDelegate, NSMe
     private func applyTheme() {
         let theme = Settings.theme
         window?.appearance = NSAppearance(named: theme.appearanceName)
-        window?.backgroundColor = Palette.for(theme).background
+        window?.backgroundColor = Palette.for(theme, style: Settings.resolvedPaletteStyle).background
         // Settings › Open documents in tabs should reach windows that
         // are already open, not just the next one.
         window?.tabbingMode = Settings.opensInTabs ? .preferred : .disallowed

@@ -73,6 +73,8 @@ enum MainMenu {
         }
         menu.addItem(submenu(starters))
         menu.addItem(item("Open…", #selector(NSDocumentController.openDocument(_:)), "o"))
+        menu.addItem(item("Open Folder…", #selector(AppDelegate.openFolder(_:)), "o", [.command, .option], target: app))
+        menu.addItem(item("Quick Open…", #selector(VaultWindowController.showQuickOpen(_:)), "p"))
         // Open Recent is added after Open… by NSDocumentController itself.
         menu.addItem(.separator())
         menu.addItem(item("Close", #selector(NSWindow.performClose(_:)), "w"))
@@ -213,6 +215,7 @@ enum MainMenu {
         menu.addItem(.separator())
         menu.addItem(item("Word Count", #selector(DocumentWindowController.showWordCount(_:)), "i", [.command, .option]))
         menu.addItem(.separator())
+        menu.addItem(item("Toggle Sidebar", #selector(VaultWindowController.toggleSidebar(_:)), "\\"))
         menu.addItem(item("Show Tab Bar", #selector(NSWindow.toggleTabBar(_:))))
         menu.addItem(item("Enter Full Screen", #selector(NSWindow.toggleFullScreen(_:)), "f", [.command, .control]))
         return menu

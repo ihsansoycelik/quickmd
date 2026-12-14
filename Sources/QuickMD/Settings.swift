@@ -37,7 +37,41 @@ enum Settings {
         }
     }
 
-    static var theme: Theme { themePreference.resolve() }
+    static var typographyStyle: TypographyStyle {
+        get { TypographyStyle(rawValue: defaults.string(forKey: "TypographyStyle") ?? "") ?? .sans }
+        set {
+            defaults.set(newValue.rawValue, forKey: "TypographyStyle")
+            changed()
+        }
+    }
+
+    /// Optional curated editorial palette override. `nil` follows Light/Dark
+    /// (Paper in light, Graphite in dark).
+    static var paletteStyle: PaletteStyle? {
+        get {
+            guard let raw = defaults.string(forKey: "PaletteStyle"), !raw.isEmpty else { return nil }
+            return PaletteStyle(rawValue: raw)
+        }
+        set {
+            if let newValue {
+                defaults.set(newValue.rawValue, forKey: "PaletteStyle")
+            } else {
+                defaults.removeObject(forKey: "PaletteStyle")
+            }
+            applicationAppearanceUpdater?()
+            changed()
+        }
+    }
+
+    static var theme: Theme {
+        if let paletteStyle { return paletteStyle.isDark ? .dark : .light }
+        return themePreference.resolve()
+    }
+
+    static var resolvedPaletteStyle: PaletteStyle {
+        if let paletteStyle { return paletteStyle }
+        return themePreference.resolve() == .dark ? .graphite : .paper
+    }
 
     /// Opening another file adds a tab to the front window instead of a new window.
     static var opensInTabs: Bool {

@@ -17,6 +17,10 @@ extension NSAttributedString.Key {
     static let qmTaskBullet = NSAttributedString.Key("qmTaskBullet")
     /// A dimmed marker that reading mode still shows (a list bullet).
     static let qmKeepSyntax = NSAttributedString.Key("qmKeepSyntax")
+    /// Bear-style `#tag` or `#nested/tag` pill; value is the tag name without `#`.
+    static let qmTag = NSAttributedString.Key("qmTag")
+    /// Obsidian-style `[[Note]]` or `[[Note|Alias]]`; value is the raw target.
+    static let qmWikilink = NSAttributedString.Key("qmWikilink")
 }
 
 /// The styling pass behind the editor: headings, emphasis, code, rules,
@@ -40,13 +44,13 @@ enum MarkdownStyler {
     private static var cachedStyle: (key: StyleKey, style: Style)?
 
     private struct StyleKey: Equatable {
-        let size: CGFloat, theme: Theme
+        let size: CGFloat, theme: Theme, typography: TypographyStyle, paletteStyle: PaletteStyle?
     }
 
-    private static func style(size: CGFloat, theme: Theme) -> Style {
-        let key = StyleKey(size: size, theme: theme)
+    private static func style(size: CGFloat, theme: Theme, typography: TypographyStyle, paletteStyle: PaletteStyle?) -> Style {
+        let key = StyleKey(size: size, theme: theme, typography: typography, paletteStyle: paletteStyle)
         if let cachedStyle, cachedStyle.key == key { return cachedStyle.style }
-        let style = Style(size: size, theme: theme)
+        let style = Style(size: size, theme: theme, typography: typography, paletteStyle: paletteStyle)
         cachedStyle = (key, style)
         return style
     }
@@ -92,7 +96,9 @@ enum MarkdownStyler {
         pattern: #"\bhttps?://(?:[^\s<>"'`()\[\]]|\([^\s<>"'`()]*\))*(?:[^\s<>"'`.,;:!?()\[\]*]|\([^\s<>"'`()]*\))"#
     )
 
-    static func bodyFont(size: CGFloat) -> NSFont { Design.font(size: size) }
+    static func bodyFont(size: CGFloat, style: TypographyStyle = .sans) -> NSFont {
+        Design.font(size: size, style: style)
+    }
 
     /// Extra advance after a `-` bullet, in characters.
     static let bulletKern: CGFloat = 0.5
@@ -126,7 +132,9 @@ enum MarkdownStyler {
         theme: Theme,
         edited: NSRange? = nil,
         chunk: NSRange? = nil,
-        fenceIndex: FenceIndex? = nil
+        fenceIndex: FenceIndex? = nil,
+        typography: TypographyStyle = .sans,
+        paletteStyle: PaletteStyle? = nil
     ) {
         let ns = storage.string as NSString
         guard ns.length > 0 else { return }
@@ -163,7 +171,7 @@ enum MarkdownStyler {
         }
         guard range.length > 0 else { return }
 
-        let style = Self.style(size: size, theme: theme)
+        let style = Self.style(size: size, theme: theme, typography: typography, paletteStyle: paletteStyle)
         storage.beginEditing()
         defer { storage.endEditing() }
         // Replace, not add: anything a pass applied last time has to go,
@@ -686,6 +694,42 @@ enum MarkdownStyler {
                   let url = linkURL(ns.substring(with: r)) else { return }
             storage.addAttributes(linkAttributes(url, style), range: r)
         }
+        // Wikilinks: `[[Note]]` or `[[Note|Alias]]`. Brackets (and raw target
+        // when an alias is given) hide in reading mode like Bear/Obsidian.
+        wikilinkPattern.enumerateMatches(in: text, range: range) { match, _, _ in
+            guard let match, !isCode(match.range) else { return }
+            let r = match.range, targetRange = match.range(at: 1), aliasRange = match.range(at: 2)
+            let target = ns.substring(with: targetRange).trimmingCharacters(in: .whitespaces)
+            guard !target.isEmpty else { return }
+            let visibleRange: NSRange
+            if aliasRange.location != NSNotFound, aliasRange.length > 0 {
+                dim(r.location, aliasRange.location - r.location)
+                dim(NSMaxRange(aliasRange), NSMaxRange(r) - NSMaxRange(aliasRange))
+                visibleRange = aliasRange
+            } else {
+                dim(r.location, 2)
+                dim(NSMaxRange(r) - 2, 2)
+                visibleRange = targetRange
+            }
+            storage.addAttributes([
+                .qmWikilink: target,
+                .foregroundColor: style.palette.wikilink,
+            ], range: visibleRange)
+        }
+        // Bear-style `#tag` and `#nested/tag` pills. Must start with a letter
+        // (skips `#123` and hex colours like `#FFFFFF` when preceded by space).
+        tagPattern.enumerateMatches(in: text, range: range) { match, _, _ in
+            guard let match, !isCode(match.range) else { return }
+            let r = match.range, nameRange = match.range(at: 1)
+            guard storage.attribute(.qmLink, at: r.location, effectiveRange: nil) == nil,
+                  storage.attribute(.qmWikilink, at: r.location, effectiveRange: nil) == nil else { return }
+            let name = ns.substring(with: nameRange)
+            storage.addAttributes([
+                .qmTag: name,
+                .foregroundColor: style.palette.tagText,
+                .backgroundColor: style.palette.tagBackground,
+            ], range: r)
+        }
         // Footnotes: `[^1]` reads as a raised 1; a `[^1]:` definition
         // keeps its label, dimmed.
         footnotePattern.enumerateMatches(in: text, range: range) { match, _, _ in
@@ -711,6 +755,8 @@ enum MarkdownStyler {
 
     private static let imageLinePattern = try! NSRegularExpression(pattern: #"^\s{0,3}!\[[^\]]*\]\(<?([^)\s>]+)>?(?:\s+"[^"]*")?\)\s*$"#)
     private static let footnotePattern = try! NSRegularExpression(pattern: #"\[\^([^\]\s]+)\]"#)
+    private static let wikilinkPattern = try! NSRegularExpression(pattern: #"\[\[([^\]\n\r\u2029|]+)(?:\|([^\]\n\r\u2029]+))?\]\]"#)
+    private static let tagPattern = try! NSRegularExpression(pattern: #"(?<![\w/#])#([\p{L}][\p{L}\p{N}_/-]{0,48})(?![\w/-])"#)
 
     /// Underlined in the body colour, or (Looq) the link colour alone.
     private static func linkAttributes(_ url: URL, _ style: Style) -> [NSAttributedString.Key: Any] {
@@ -842,6 +888,7 @@ enum MarkdownStyler {
     @MainActor
     private struct Style {
         let theme: Theme
+        let typography: TypographyStyle
         let base: NSFont
         let strongFont: NSFont
         let italic: NSFont
@@ -868,24 +915,25 @@ enum MarkdownStyler {
         let mathParagraph: NSParagraphStyle
         let centered: NSParagraphStyle
 
-        init(size: CGFloat, theme: Theme) {
+        init(size: CGFloat, theme: Theme, typography: TypographyStyle = .sans, paletteStyle: PaletteStyle? = nil) {
             self.theme = theme
-            palette = Palette.for(theme)
+            self.typography = typography
+            palette = Palette.for(theme, style: paletteStyle)
             code = CodeColors.for(theme)
             syntax = palette.syntax
             done = palette.text.withAlphaComponent(0.45)
             highlight = palette.highlight
             codeBackground = palette.codeBackground
             link = palette.link
-            base = Design.font(size: size)
-            strongFont = Design.font(size: size, weight: .semibold)
+            base = Design.font(size: size, style: typography)
+            strongFont = Design.font(size: size, weight: .semibold, style: typography)
             italic = Self.trait(base, .italic)
             quoteFont = base
             quote = palette.text.withAlphaComponent(0.7)
-            inlineMono = base
-            mono = Design.font(size: (size * Design.codeScale).rounded())
+            inlineMono = Design.monoFont(size: (size * Design.codeScale).rounded())
+            mono = Design.monoFont(size: (size * Design.codeScale).rounded())
             tableFont = mono
-            tableHeaderFont = Design.font(size: mono.pointSize, weight: .semibold)
+            tableHeaderFont = Design.monoFont(size: mono.pointSize, weight: .semibold)
             body = MarkdownStyler.bodyParagraph(font: base)
 
             let indent = (base.pointSize * 1.2).rounded()
@@ -929,7 +977,7 @@ enum MarkdownStyler {
 
         func heading(level: Int) -> NSFont {
             let factor = level <= Design.headingScale.count ? Design.headingScale[level - 1] : 1
-            return Design.font(size: (base.pointSize * factor).rounded(), weight: .bold)
+            return Design.font(size: (base.pointSize * factor).rounded(), weight: .bold, style: typography)
         }
 
         func headingColor(level: Int) -> NSColor { palette.strong }
@@ -947,7 +995,7 @@ enum MarkdownStyler {
 
         func adding(_ traits: NSFontDescriptor.SymbolicTraits, to current: NSFont?) -> NSFont {
             guard let current, current != base else { return traits == .bold ? strongFont : italic }
-            if traits == .bold { return Design.font(size: current.pointSize, weight: .semibold) }
+            if traits == .bold { return Design.font(size: current.pointSize, weight: .semibold, style: typography) }
             return Self.trait(current, traits)
         }
 

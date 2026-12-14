@@ -55,7 +55,7 @@ final class FrontMatterBanner: NSView {
         reveal.title = L("Show in note")
         fieldLabels.forEach { $0.removeFromSuperview() }
         fieldLabels.removeAll()
-        let palette = Palette.for(theme)
+        let palette = Palette.for(theme, style: Settings.resolvedPaletteStyle)
         layer?.backgroundColor = palette.codeBackground.withAlphaComponent(0.65).cgColor
         for field in fields.prefix(8) {
             let row = NSTextField(labelWithString: "\(field.key): \(field.value.isEmpty ? "—" : field.value)")

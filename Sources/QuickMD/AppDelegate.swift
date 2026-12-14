@@ -5,6 +5,7 @@ import UniformTypeIdentifiers
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     private var appearanceObservation: NSKeyValueObservation?
     private var settingsObserver: Any?
+    private var vaultControllers: [VaultWindowController] = []
 
     func applicationWillFinishLaunching(_ notification: Notification) {
         // Bundle ID change: bring settings/bookmarks from the old domain first.
@@ -60,11 +61,44 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         WhatsNew.present(force: true)
     }
 
+    @objc func openFolder(_ sender: Any?) {
+        let panel = NSOpenPanel()
+        panel.canChooseFiles = false
+        panel.canChooseDirectories = true
+        panel.allowsMultipleSelection = false
+        panel.prompt = L("Open Folder…")
+        if panel.runModal() == .OK, let url = panel.url {
+            openVault(at: url)
+        }
+    }
+
+    func openVault(at url: URL) {
+        let std = url.standardizedFileURL
+        if let existing = vaultControllers.first(where: { $0.index.rootURL == std }) {
+            existing.showWindow(nil)
+            existing.window?.makeKeyAndOrderFront(nil)
+            return
+        }
+        let controller = VaultWindowController(folderURL: std)
+        vaultControllers.append(controller)
+        controller.showWindow(nil)
+        controller.window?.makeKeyAndOrderFront(nil)
+    }
+
+    func vaultDidClose(_ controller: VaultWindowController) {
+        vaultControllers.removeAll { $0 === controller }
+    }
+
     #if !APPSTORE
     /// `QuickMD note.md` / `QuickMD --wait note.md`: open paths from argv.
     private func openCLIFilesIfNeeded() {
         guard !LaunchArgs.files.isEmpty else { return }
         for url in LaunchArgs.files {
+            var isDir: ObjCBool = false
+            if FileManager.default.fileExists(atPath: url.path, isDirectory: &isDir), isDir.boolValue {
+                openVault(at: url)
+                continue
+            }
             NSDocumentController.shared.openDocument(withContentsOf: url, display: true) { document, _, error in
                 if let error {
                     NSApp.presentError(error)

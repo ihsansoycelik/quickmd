@@ -7,6 +7,10 @@ import AppKit
 final class MarkdownTextView: NSTextView {
     /// Where relative links resolve from: the document's folder.
     var baseURL: URL?
+    /// Called on ⌘-click of a `[[wikilink]]` (used by VaultWindowController).
+    var onWikilinkClick: ((String) -> Void)?
+    /// Called on ⌘-click of a `#tag` pill (used by VaultWindowController).
+    var onTagClick: ((String) -> Void)?
 
     // MARK: Caret
 
@@ -423,10 +427,21 @@ final class MarkdownTextView: NSTextView {
             return
         }
         if let index = characterIndex(at: point) {
-            if event.modifierFlags.contains(.command),
-               let url = textStorage?.attribute(.qmLink, at: index, effectiveRange: nil) as? URL {
-                open(url)
-                return
+            if event.modifierFlags.contains(.command) {
+                if let target = textStorage?.attribute(.qmWikilink, at: index, effectiveRange: nil) as? String,
+                   let onWikilinkClick {
+                    onWikilinkClick(target)
+                    return
+                }
+                if let tag = textStorage?.attribute(.qmTag, at: index, effectiveRange: nil) as? String,
+                   let onTagClick {
+                    onTagClick(tag)
+                    return
+                }
+                if let url = textStorage?.attribute(.qmLink, at: index, effectiveRange: nil) as? URL {
+                    open(url)
+                    return
+                }
             }
             if toggleCheckbox(at: index) { return }
         }

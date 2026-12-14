@@ -220,3 +220,27 @@
 "Note text" = "Not metni";
 "Back to text" = "Metne dön";
 "Copy code" = "Kodu kopyala";
+
+/* Editorial Look & Palettes */
+"Font" = "Yazı tipi";
+"Sans" = "Sans";
+"Serif" = "Serif";
+"Mono" = "Mono";
+"Palette" = "Palet";
+"Auto" = "Otomatik";
+"Paper" = "Kağıt";
+"Alabaster" = "Alabaster";
+"Sepia" = "Sepya";
+"Graphite" = "Grafit";
+"Obsidian Ink" = "Obsidian Mürekkebi";
+
+/* Vault & Minimal Obsidian */
+"Open Folder…" = "Klasör Aç…";
+"Quick Open…" = "Hızlı Aç…";
+"Toggle Sidebar" = "Kenar Çubuğunu Göster/Gizle";
+"All Notes" = "Tüm Notlar";
+"Tasks" = "Görevler";
+"Untagged" = "Etiketsiz";
+"Tags" = "Etiketler";
+"Search notes" = "Notlarda ara";
+"Backlinks" = "Geri Bağlantılar";

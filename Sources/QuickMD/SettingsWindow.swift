@@ -17,7 +17,7 @@ final class SettingsWindowController: NSWindowController {
         super.init(window: window)
         window.center()
         // Bump when the pane grows so an older autosaved frame cannot clip new rows.
-        window.setFrameAutosaveName("QuickMDSettings.v2")
+        window.setFrameAutosaveName("QuickMDSettings.v3")
     }
 
     override func showWindow(_ sender: Any?) {
@@ -54,6 +54,11 @@ private final class SettingsViewController: NSViewController {
         labels: ThemePreference.allCases.map(\.displayName), trackingMode: .selectOne,
         target: self, action: #selector(chooseTheme(_:))
     )
+    private lazy var typography = NSSegmentedControl(
+        labels: TypographyStyle.allCases.map(\.displayName), trackingMode: .selectOne,
+        target: self, action: #selector(chooseTypography(_:))
+    )
+    private lazy var palette = NSPopUpButton(frame: .zero, pullsDown: false)
     private lazy var tabs = NSButton(checkboxWithTitle: L("Open documents in tabs"), target: self, action: #selector(toggleTabs(_:)))
     private lazy var live = NSButton(checkboxWithTitle: L("Watch agents write live"), target: self, action: #selector(toggleLive(_:)))
     private lazy var highlight = NSButton(checkboxWithTitle: L("Highlight external changes"), target: self, action: #selector(toggleHighlight(_:)))
@@ -100,9 +105,21 @@ private final class SettingsViewController: NSViewController {
         starter.action = #selector(chooseStarter(_:))
         starter.setAccessibilityLabel(L("New document"))
 
+        palette.addItem(withTitle: L("Auto"))
+        palette.lastItem?.representedObject = ""
+        for p in PaletteStyle.allCases {
+            palette.addItem(withTitle: p.displayName)
+            palette.lastItem?.representedObject = p.rawValue
+        }
+        palette.target = self
+        palette.action = #selector(choosePalette(_:))
+        palette.setAccessibilityLabel(L("Palette"))
+
         section(L("Look"), [
             labeled(L("Text size"), sizeRow),
+            labeled(L("Font"), typography),
             labeled(L("Appearance"), theme),
+            labeled(L("Palette"), palette),
         ])
         section(L("Writing"), [
             toggle(typewriter, L("Keeps the line you’re on near the middle of the window.")),
@@ -172,6 +189,11 @@ private final class SettingsViewController: NSViewController {
         size.doubleValue = Double(Settings.fontSize)
         sizeLabel.stringValue = String(format: L("%d pt"), Int(Settings.fontSize))
         theme.selectedSegment = ThemePreference.allCases.firstIndex(of: Settings.themePreference) ?? 0
+        typography.selectedSegment = TypographyStyle.allCases.firstIndex(of: Settings.typographyStyle) ?? 0
+        let paletteKey = Settings.paletteStyle?.rawValue ?? ""
+        if let item = palette.itemArray.first(where: { $0.representedObject as? String == paletteKey }) {
+            palette.select(item)
+        }
         tabs.state = Settings.opensInTabs ? .on : .off
         live.state = Settings.liveWriting ? .on : .off
         highlight.state = Settings.highlightExternalChanges ? .on : .off
@@ -191,6 +213,13 @@ private final class SettingsViewController: NSViewController {
     @objc private func changeSize(_ sender: NSStepper) { Settings.fontSize = CGFloat(sender.doubleValue) }
     @objc private func chooseTheme(_ sender: NSSegmentedControl) {
         Settings.themePreference = ThemePreference.allCases[sender.selectedSegment]
+    }
+    @objc private func chooseTypography(_ sender: NSSegmentedControl) {
+        Settings.typographyStyle = TypographyStyle.allCases[sender.selectedSegment]
+    }
+    @objc private func choosePalette(_ sender: NSPopUpButton) {
+        let raw = sender.selectedItem?.representedObject as? String ?? ""
+        Settings.paletteStyle = raw.isEmpty ? nil : PaletteStyle(rawValue: raw)
     }
     @objc private func toggleTabs(_ sender: NSButton) { Settings.opensInTabs = sender.state == .on }
     @objc private func toggleLive(_ sender: NSButton) { Settings.liveWriting = sender.state == .on }
