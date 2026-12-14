@@ -4,14 +4,11 @@ Notable changes to QuickMD. The format follows [Keep a Changelog](https://keepac
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-14
+
 ### Added
 
 - German interface (Apple's macOS terms: Ablage, Sichern, Einsetzen). `LocalizationTests` now fails when a shipped translation misses a string or changes a placeholder.
-
-## [0.9.0] - 2026-12-12
-
-### Added
-
 - Help › What’s New: quiet sheet once per marketing version after an update.
 - Empty-note **Daily Log** starter; VoiceOver announcement when live agent writing finishes.
 - Community path: expanded CONTRIBUTING (SPM / no Xcode project), Homebrew tap notes, outreach and listing drafts under `docs/`.
