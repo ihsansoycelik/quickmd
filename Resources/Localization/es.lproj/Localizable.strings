@@ -1,0 +1,246 @@
+/* QuickMD — Español */
+
+/* App menu */
+"QuickMD" = "QuickMD";
+"About QuickMD" = "Acerca de QuickMD";
+"Settings…" = "Ajustes…";
+"Default App for Markdown" = "App predeterminada para Markdown";
+"Services" = "Servicios";
+"Hide QuickMD" = "Ocultar QuickMD";
+"Hide Others" = "Ocultar otros";
+"Show All" = "Mostrar todo";
+"Quit QuickMD" = "Salir de QuickMD";
+
+/* File */
+"File" = "Archivo";
+"New" = "Nuevo";
+"New Tab" = "Nueva pestaña";
+"New from Template" = "Nuevo desde plantilla";
+"Open…" = "Abrir…";
+"Close" = "Cerrar";
+"Save" = "Guardar";
+"Duplicate" = "Duplicar";
+"Save As…" = "Guardar como…";
+"Rename…" = "Renombrar…";
+"Move To…" = "Trasladar a…";
+"Revert To Saved" = "Volver a la versión guardada";
+"Browse All Versions…" = "Explorar todas las versiones…";
+"Export as HTML…" = "Exportar como HTML…";
+"Export as PDF…" = "Exportar como PDF…";
+"Page Setup…" = "Ajustar página…";
+"Print…" = "Imprimir…";
+
+/* Edit */
+"Edit" = "Edición";
+"Undo" = "Deshacer";
+"Redo" = "Rehacer";
+"Cut" = "Cortar";
+"Copy" = "Copiar";
+"Copy as HTML" = "Copiar como HTML";
+"Copy as Rich Text" = "Copiar como texto enriquecido";
+"Paste" = "Pegar";
+"Paste and Match Style" = "Pegar con el mismo estilo";
+"Delete" = "Eliminar";
+"Select All" = "Seleccionar todo";
+"Find" = "Buscar";
+"Find…" = "Buscar…";
+"Find and Replace…" = "Buscar y reemplazar…";
+"Find Next" = "Buscar siguiente";
+"Find Previous" = "Buscar anterior";
+"Use Selection for Find" = "Usar selección para buscar";
+"Jump to Selection" = "Ir a la selección";
+"Spelling and Grammar" = "Ortografía y gramática";
+"Show Spelling and Grammar" = "Mostrar ortografía y gramática";
+"Check Document Now" = "Comprobar documento ahora";
+"Check Spelling While Typing" = "Comprobar ortografía al escribir";
+"Substitutions" = "Sustituciones";
+"Smart Quotes" = "Comillas tipográficas";
+"Smart Dashes" = "Guiones inteligentes";
+"Text Replacement" = "Reemplazo de texto";
+"Transformations" = "Transformaciones";
+"Make Upper Case" = "Convertir en mayúsculas";
+"Make Lower Case" = "Convertir en minúsculas";
+"Capitalize" = "Poner mayúsculas iniciales";
+"Speech" = "Habla";
+"Start Speaking" = "Empezar a hablar";
+"Stop Speaking" = "Dejar de hablar";
+
+/* Format */
+"Format" = "Formato";
+"Bold" = "Negrita";
+"Italic" = "Cursiva";
+"Strikethrough" = "Tachado";
+"Inline Code" = "Código en línea";
+"Link" = "Enlace";
+"Heading %d" = "Título %d";
+"Heading 1" = "Título 1";
+"Heading 2" = "Título 2";
+"Heading 3" = "Título 3";
+"Body Text" = "Texto normal";
+"Text" = "Texto";
+"Bulleted List" = "Lista con viñetas";
+"Numbered List" = "Lista numerada";
+"Task List" = "Lista de tareas";
+"Mark Task Done" = "Marcar tarea como hecha";
+"Quote" = "Cita";
+"Code Block" = "Bloque de código";
+"Horizontal Rule" = "Línea horizontal";
+"Table" = "Tabla";
+"Callout" = "Recuadro";
+"Note" = "Nota";
+"Tip" = "Consejo";
+"Important" = "Importante";
+"Warning" = "Advertencia";
+"Caution" = "Precaución";
+"Math Block" = "Bloque matemático";
+"Mermaid Diagram" = "Diagrama Mermaid";
+"Indent" = "Aumentar sangría";
+"Outdent" = "Reducir sangría";
+"Insert block" = "Insertar bloque";
+
+/* View */
+"View" = "Visualización";
+"Bigger" = "Más grande";
+"Smaller" = "Más pequeño";
+"Actual Size" = "Tamaño real";
+"Appearance" = "Aspecto";
+"Light" = "Claro";
+"Dark" = "Oscuro";
+"System" = "Sistema";
+"Typewriter Scrolling" = "Desplazamiento de máquina de escribir";
+"Focus Mode" = "Modo de concentración";
+"Go to Heading…" = "Ir al título…";
+"Changes Since Open" = "Cambios desde que se abrió";
+"Style Large File" = "Dar formato a un archivo grande";
+"Word Count" = "Recuento de palabras";
+"Plain text · large file" = "Texto sin formato · archivo grande";
+"This note changed on disk" = "Esta nota cambió en el disco";
+"Another app changed the file while you have unsaved edits. Keep your version, or reload and lose your edits." = "Otra app cambió el archivo mientras tienes cambios sin guardar. Conserva tu versión, o vuelve a cargar y pierde tus cambios.";
+"Keep Mine" = "Conservar la mía";
+"Reload from Disk" = "Volver a cargar del disco";
+"Allow remote images in export and print" = "Permitir imágenes remotas al exportar e imprimir";
+"Lets HTML, PDF export and Print load https images. Off by default so notes can’t track you." = "Permite cargar imágenes https al exportar a HTML o PDF y al imprimir. Está desactivado de entrada para que las notas no puedan rastrearte.";
+"Couldn’t export PDF" = "No se pudo exportar el PDF";
+"Couldn’t print" = "No se pudo imprimir";
+"The page took too long to prepare." = "La página tardó demasiado en prepararse.";
+"The page stopped loading." = "La página dejó de cargarse.";
+"The window closed before printing finished." = "La ventana se cerró antes de terminar de imprimir.";
+"Printing was cancelled or failed." = "La impresión se canceló o falló.";
+"Show Tab Bar" = "Mostrar barra de pestañas";
+"Enter Full Screen" = "Usar pantalla completa";
+"%@ words · %@ min" = "%@ palabras · %@ min";
+"No headings in this note" = "Esta nota no tiene títulos";
+"Start a note" = "Empieza una nota";
+"Or just type. Press / for headings, lists and more." = "O simplemente escribe. Pulsa / para títulos, listas y más.";
+"Use QuickMD for Markdown files?" = "¿Usar QuickMD para los archivos Markdown?";
+"Finder can open .md notes in QuickMD by default. You can change this later in Settings." = "El Finder puede abrir las notas .md en QuickMD de forma predeterminada. Puedes cambiarlo después en Ajustes.";
+"Not Now" = "Ahora no";
+"Look" = "Apariencia";
+"Writing" = "Escritura";
+"Files" = "Archivos";
+"Typewriter scrolling" = "Desplazamiento de máquina de escribir";
+"Focus mode" = "Modo de concentración";
+"Show word count in title" = "Mostrar el recuento de palabras en el título";
+"Keeps the line you’re on near the middle of the window." = "Mantiene la línea en la que estás cerca del centro de la ventana.";
+"Dims everything except the paragraph under the caret." = "Atenúa todo excepto el párrafo donde está el cursor.";
+"Shows words and reading time under the window title." = "Muestra las palabras y el tiempo de lectura bajo el título de la ventana.";
+"Opening another note adds a tab instead of a new window." = "Al abrir otra nota se añade una pestaña en lugar de una ventana nueva.";
+"When an agent writes an open note, the change types itself in." = "Cuando un agente escribe en una nota abierta, el cambio se va escribiendo solo.";
+
+/* Window, Help */
+"Window" = "Ventana";
+"Minimize" = "Minimizar";
+"Zoom" = "Zoom";
+"Bring All to Front" = "Traer todo al frente";
+"Help" = "Ayuda";
+"QuickMD Help" = "Ayuda de QuickMD";
+"What’s New" = "Novedades";
+"QuickMD %@ brings:" = "QuickMD %@ trae:";
+
+/* Templates */
+"Blank" = "En blanco";
+"Meeting Notes" = "Notas de reunión";
+"To-Do List" = "Lista de pendientes";
+"Daily Log" = "Registro diario";
+"Daily Journal" = "Diario personal";
+"Note updated from disk" = "Nota actualizada desde el disco";
+"Weekly Review" = "Revisión semanal";
+"Project Plan" = "Plan de proyecto";
+"README" = "README";
+"Blog Post" = "Entrada de blog";
+"Decision Record" = "Registro de decisión";
+
+/* Settings */
+"Settings" = "Ajustes";
+"Text size" = "Tamaño del texto";
+"Windows" = "Ventanas";
+"New document" = "Documento nuevo";
+"Agents" = "Agentes";
+"Default app" = "App predeterminada";
+"Open documents in tabs" = "Abrir documentos en pestañas";
+"Watch agents write live" = "Ver a los agentes escribir en vivo";
+"Highlight external changes" = "Resaltar cambios externos";
+"Glows the paragraphs an agent just wrote for a couple of seconds." = "Ilumina durante un par de segundos los párrafos que un agente acaba de escribir.";
+"No changes since this note was opened." = "Sin cambios desde que se abrió esta nota.";
+"Copy Diff" = "Copiar diferencias";
+"Properties" = "Propiedades";
+"Show in note" = "Mostrar en la nota";
+"%d more…" = "%d más…";
+"Make Default for .md" = "Usar siempre para .md";
+"%d pt" = "%d pt";
+
+/* Alerts and panels */
+"OK" = "OK";
+"Open" = "Abrir";
+"Cancel" = "Cancelar";
+"Open this link in another app?" = "¿Abrir este enlace en otra app?";
+"Couldn’t make QuickMD the default" = "No se pudo establecer QuickMD como predeterminada";
+"QuickMD now opens Markdown files" = "QuickMD ahora abre los archivos Markdown";
+"Finder and Quick Look will offer “Open with QuickMD” for .md files." = "El Finder y Vista rápida ofrecerán «Abrir con QuickMD» para los archivos .md.";
+"Allow Access" = "Permitir acceso";
+"Allow QuickMD to show the images and open the notes this note links to in “%@”." = "Permite que QuickMD muestre las imágenes y abra las notas enlazadas desde esta nota en «%@».";
+"No text was selected." = "No se seleccionó ningún texto.";
+"%@ words" = "%@ palabras";
+"%@ characters" = "%@ caracteres";
+"About %@ min to read" = "Unos %@ min de lectura";
+"Selection: %@ words, %@ characters" = "Selección: %@ palabras, %@ caracteres";
+
+/* Help, accessibility */
+"Report an Issue…" = "Informar de un problema…";
+"Task" = "Tarea";
+"Image" = "Imagen";
+"table" = "tabla";
+"Table, %d rows, %d columns" = "Tabla, %d filas, %d columnas";
+
+"Start writing. Type / to insert a block." = "Empieza a escribir. Escribe / para insertar un bloque.";
+"Default for .md" = "Predeterminada para .md";
+"QuickMD already opens Markdown files" = "QuickMD ya abre los archivos Markdown";
+"Finder and Quick Look offer “Open with QuickMD” for .md files." = "El Finder y Vista rápida ofrecen «Abrir con QuickMD» para los archivos .md.";
+"Untitled" = "Sin título";
+"Note text" = "Texto de la nota";
+"Back to text" = "Volver al texto";
+"Copy code" = "Copiar código";
+
+/* Editorial Look & Palettes */
+"Font" = "Tipo de letra";
+"Sans" = "Sin serifa";
+"Serif" = "Con serifa";
+"Mono" = "Monoespaciada";
+"Palette" = "Paleta";
+"Auto" = "Automática";
+"Paper" = "Papel";
+"Alabaster" = "Alabastro";
+"Sepia" = "Sepia";
+"Graphite" = "Grafito";
+"Obsidian Ink" = "Tinta de obsidiana";
+
+/* Vault & Minimal Obsidian */
+"Open Folder…" = "Abrir carpeta…";
+"Quick Open…" = "Apertura rápida…";
+"Toggle Sidebar" = "Mostrar u ocultar barra lateral";
+"All Notes" = "Todas las notas";
+"Tasks" = "Tareas";
+"Untagged" = "Sin etiquetas";
+"Tags" = "Etiquetas";
+"Search notes" = "Buscar notas";
+"Backlinks" = "Enlaces entrantes";
