@@ -115,7 +115,7 @@
 "Word Count" = "Recuento de palabras";
 "Plain text · large file" = "Texto sin formato · archivo grande";
 "This note changed on disk" = "Esta nota cambió en el disco";
-"Another app changed the file while you have unsaved edits. Keep your version, or reload and lose your edits." = "Otra app cambió el archivo mientras tienes cambios sin guardar. Conserva tu versión, o vuelve a cargar y pierde tus cambios.";
+"Another app changed the file while you have unsaved edits. Keep your version, or reload and lose your edits." = "Otra app cambió el archivo mientras tienes cambios sin guardar. Conserva tu versión, o vuelve a cargarlo y perderás tus cambios.";
 "Keep Mine" = "Conservar la mía";
 "Reload from Disk" = "Volver a cargar del disco";
 "Allow remote images in export and print" = "Permitir imágenes remotas al exportar e imprimir";
@@ -190,7 +190,7 @@
 "%d pt" = "%d pt";
 
 /* Alerts and panels */
-"OK" = "OK";
+"OK" = "Aceptar";
 "Open" = "Abrir";
 "Cancel" = "Cancelar";
 "Open this link in another app?" = "¿Abrir este enlace en otra app?";
