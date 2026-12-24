@@ -6,6 +6,7 @@ Notable changes to QuickMD. The format follows [Keep a Changelog](https://keepac
 
 ### Added
 
+- French interface (Apple's macOS terms: Fichier, Enregistrer, Coller et adapter le style, Réglages).
 - Bear-inspired editorial look: 3 typography profiles (`Sans`, `Serif`, `Mono` — code blocks and tables stay monospaced), 5 curated palettes (`Paper`, `Alabaster`, `Sepia`, `Graphite`, `Obsidian Ink`), and shared `shared/tokens.json`.
 - Inline `#tag` / `#nested/tag` pills and `[[wikilink]]` / `[[Note|Alias]]` live styling (⌘-click to follow or filter).
 - Minimal Obsidian folder mode (`File › Open Folder…`, `⌥⌘O`, or `QuickMD /path/to/folder`): Bear-style 3-column vault window with smart filters (`All Notes`, `Tasks`, `Untagged`), `#tags` sidebar, live search, quiet `Backlinks` strip, `Toggle Sidebar` (`⌘\`), and `Quick Open…` (`⌘P`).
